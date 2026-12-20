@@ -71,7 +71,8 @@ const feedback=(()=>{
  addEventListener('pointerup',welcomeGesture,{passive:true,once:true})
  addEventListener('keydown',welcomeGesture,{once:true})
  addEventListener('click',e=>{
-  if(e.target.closest('#go,#info')){welcomeGesture(e);dismiss()}
+  if(e.target.closest('#go,#info'))welcomeGesture(e)
+  dismiss()
  },true)
  addEventListener('scroll',()=>{if(scrollY>5)dismiss()},{passive:true})
  if(scrollY>5||!Audio){welcome.hidden=true;cuePending=false}
@@ -81,6 +82,7 @@ const feedback=(()=>{
    ready=true;unlock();chime()
   },780)
   setTimeout(dismiss,4700)
+  addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
  }
 
  function sync(){
