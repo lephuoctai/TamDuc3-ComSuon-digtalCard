@@ -176,5 +176,16 @@ const feedback=(()=>{
  if(!Audio){music.checked=fx.checked=false;music.disabled=fx.disabled=true}
  if(typeof navigator.vibrate!=='function'){buzz.checked=false;buzz.disabled=true;buzz.parentElement.title='Thiết bị chưa hỗ trợ rung'}
  sync()
- return {tap,land,drag,rush}
+ function table(event){
+  unlock(true)
+  if(!audible())return
+  const t=ctx.currentTime
+  if(event==='reach'){brush(effects,t,.31,.12,550,2200);return}
+  if(event==='sweep'){brush(effects,t,.43,.25,320,3500);return}
+  if(event==='lift'){note(effects,t,228,.24,.12,'sine',435);note(effects,t+.05,980,.32,.04);return}
+  const keys={menu:[67,72,76,79],pick:[76,79,84],serve:[79,76,72]}[event]
+  keys.forEach((n,i)=>note(effects,t+i*.095,hz(n),.31,.088))
+  if(event==='menu'){land(0);pulse(16)}
+ }
+ return {tap,land,drag,rush,table}
 })()

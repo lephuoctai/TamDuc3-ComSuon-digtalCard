@@ -107,7 +107,7 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
 }
 #welcomeAudio span{
  position:absolute;top:calc(50% + var(--speaker)*.5 + min(4dvh,36px));left:0;width:100%;
- font:800 min(7.5vw,5dvh,44px)/1.2 Arial,sans-serif;letter-spacing:-.035em;
+ font:700 min(7.5vw,5dvh,44px)/1.32 Cambria,"Times New Roman",serif;letter-spacing:-.015em;
  text-shadow:0 1px 0 #fff;
 }
 #welcomeAudio .cross{opacity:0}
@@ -173,7 +173,7 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  0%,56%{opacity:.8;scale:.7}
  70%,100%{opacity:0;scale:1.5}
 }
-</style>
+</style><link rel="stylesheet" href="menu.css">
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
 <header><small>Nhà hàng chay</small><strong>Tâm Đức 3</strong><small>Gò Vấp</small></header>
@@ -218,7 +218,7 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  </svg>
  <span>Hãy mở loa lớn để <br>cùng khám phá.</span></div>
 </div>
-<footer><span id="hint" aria-live="polite" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
+<footer><span id="hint" aria-live="polite" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-controls="tableScene">
 <svg aria-hidden="true" viewBox="312 106 646 670" fill="#fff" stroke="#402538" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <clipPath id="chefFace"><path d="M520 314Q497 312 493 275L486 238L494 218L495 195Q521 160 570 147Q595 142 639 160L661 181L718 208Q743 221 738 254L738 289Q721 334 682 345L671 360L662 359Q658 403 633 415Q592 448 549 405L537 380L536 356L521 338Z"/></clipPath>
@@ -251,8 +251,62 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  <path id="chefRays" stroke="#ffdf72" stroke-width="19" d="M804 293L786 244M856 304L887 243M898 338L948 318"/>
 </svg>
 Khám phá thêm <span aria-hidden="true">›</span></button></footer><div id="bar"></div>
+<div id="tableScene" hidden role="region" aria-labelledby="tableTitle">
+ <img id="wood" alt="" decoding="async" fetchpriority="low" src="ban.png">
+ <div class="menuTitle"><small>✦　Tâm Đức 3　✦</small><h2 id="tableTitle">Thực đơn</h2></div>
+ <div id="mat" aria-hidden="true"></div>
+ <div id="meal" role="img" aria-label="Cơm sườn"></div>
+ <div class="order">
+  <button id="previousMeal" aria-label="Món trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="serve" aria-live="polite"><span>Xem món</span><strong>Cơm sườn</strong><b>30.000 VNĐ</b></button>
+  <button id="nextMeal" aria-label="Món tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ </div>
+ <div id="swipeHand" hidden aria-hidden="true"></div>
+</div>
+<div id="carrier" hidden aria-hidden="true">
+ <svg id="serverArm" viewBox="0 0 1536 1024" fill="#ffbf83" stroke-linejoin="round">
+  <defs>
+   <linearGradient id="skin" x2=".2" y2="1"><stop stop-color="#ffdb9e"/><stop offset=".75" stop-color="#ffb375"/><stop offset="1" stop-color="#e68651"/></linearGradient>
+   <linearGradient id="linen" x2=".35" y2="1"><stop stop-color="#fff6d8"/><stop offset="1" stop-color="#e8bb87"/></linearGradient>
+  </defs>
+  <g id="elbow">
+   <path d="M-3400 28L-250 431Q-51 463 67 702L-114 911L-3380 505Z" fill="url(#linen)"/>
+   <path d="M-3390 345L-220 729L-114 900L-3380 505Z" fill="#ce8457"/>
+   <g id="forearm">
+    <path fill="url(#skin)" d="M-156 598Q96 644 530 872L511 1092Q319 1052 -183 887Q-397 801 -309 653Q-256 560 -156 598Z"/>
+    <path fill="#ce673e" d="M-268 683Q-140 845 492 1035L511 1092Q240 1037 -186 887Q-340 815 -268 683Z"/>
+    <path d="M-300 523Q-96 548 289 729L193 1030Q-229 909 -324 827Q-438 699 -300 523Z" fill="url(#linen)"/>
+    <path d="M-310 793L218 930L193 1030Q-235 911 -310 793Z" fill="#dfa571"/>
+    <path fill="#154538" d="M233 681L343 733L237 1052L112 1019Z"/>
+    <path d="M263 697L166 1031" fill="none" stroke="#e1ae55" stroke-width="9"/>
+    <circle cx="238" cy="923" r="24" fill="#ffdf89"/><circle cx="238" cy="923" r="12" fill="#bc6a33"/>
+    <g id="palm">
+     <path fill="url(#skin)" d="M348 831Q453 888 540 801L744 620Q795 609 774 679L684 798L994 802Q1067 790 1138 749Q1198 728 1192 778Q1161 823 1098 849Q1156 825 1169 864Q1175 896 1078 927Q1125 930 1104 970L974 1020Q986 1045 951 1065Q851 1102 763 1116Q662 1152 484 1082Q341 1057 313 984L361 864Z"/>
+     <path fill="#da7847" d="M319 978Q641 1117 727 1076L978 1018Q992 1046 951 1065Q724 1163 551 1103Q365 1072 301 1015Z"/>
+     <path d="M1139 832Q1040 903 862 934M1085 923Q947 971 813 991M975 1017L787 1056M505 993Q597 975 706 1042" stroke="#cc663e" stroke-linecap="round" stroke-width="13" fill="none"/>
+     <path fill="#fff1bc" d="M1116 781Q1174 736 1182 765L1138 793Z"/>
+    </g>
+   </g>
+  </g>
+ </svg>
+ <div id="loadPlate"></div>
+ <svg id="thumb" viewBox="0 0 1536 1024">
+  <path fill="#bf562f" d="M408 887Q405 827 500 783L622 773Q696 779 678 834Q668 866 568 885L491 962Z"/>
+  <path fill="url(#skin)" d="M372 878Q469 763 512 763L622 755Q696 763 669 815Q654 844 553 858Q467 954 372 975Z"/>
+  <path fill="#ffe4ba" d="M584 777Q663 744 662 795Q656 820 588 816Z"/>
+  <path fill="none" stroke="#dc8758" stroke-width="10" stroke-linecap="round" d="M515 787L524 823M503 796L507 818"/>
+ </svg>
+</div>
+<div id="curtain" hidden></div>
 </section></main>
 <dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm Sườn - Bì - Chả <br> 30.000 VNĐ </p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a><button id="replay">↻ Xem lại món</button></dialog>
+<dialog id="kitchen" aria-labelledby="kitchenTitle" aria-describedby="kitchenText">
+ <button aria-label="Đóng thông báo" autofocus>×</button>
+ <div class="message">
+  <div class="chefSlot" aria-hidden="true"></div>
+  <p id="kitchenText"><strong id="kitchenTitle">Món đang nấu,</strong> liên hệ bếp để lên món sau.<br><em>Chúc quý khách có bữa ăn ngon miệng.</em></p>
+ </div>
+</dialog>
 <script src="sound.js"></script><script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
@@ -389,7 +443,7 @@ const more=$('#more')
 $('#chefPortrait').setAttribute('href',$('#intro img').src)
 // SVG coordinates scale with the mascot. Keep the hand offset at two CSS pixels.
 function alignGlove(){
- const width=more.querySelector('svg').getBoundingClientRect().width
+ const width=document.getElementById("chefSpine").ownerSVGElement.getBoundingClientRect().width
  if(width)$('#likeHand').setAttribute('transform','translate('+(2*646/width)+' 0)')
 }
 addEventListener('resize',alignGlove)
@@ -401,6 +455,17 @@ const joints=[
  ['Elbow',65,12,-18,8,-3],
  ['Wrist',96,11,-14,7,-3]
 ]
+function chefWave(options={}){
+  const moves=joints.map(([joint,delay,...angles])=>{
+   const frames=[0,...angles,0].map((angle,i)=>({
+    transform:'rotate('+angle+'deg)',
+    offset:[0,.19,.45,.68,.85,1][i],easing:'ease-in-out'
+   }))
+   return $('#chef'+joint).animate(frames,{duration:670,delay,...options})
+  })
+  moves.push($('#chefRays').animate([{transform:'scale(.1)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:370,delay:245,...options}))
+  return moves
+}
 let greeting
 // A touch immediately after a captured drag can end without a compatibility click.
 let morePress,moreFallback
@@ -417,26 +482,21 @@ more.onpointerup=e=>{
 }
 more.onclick=async()=>{
  clearTimeout(moreFallback)
- if(greeting||more.disabled||dialog.open)return
+ if(greeting||more.disabled||dialog.open||table.locked())return
+ table.prepare().catch(console.error)
  hideSign()
  if(!reduce.matches){
   feedback.tap(4)
-  const moves=joints.map(([joint,delay,...angles])=>{
-   const frames=[0,...angles,0].map((angle,i)=>({
-    transform:'rotate('+angle+'deg)',
-    offset:[0,.19,.45,.68,.85,1][i],easing:'ease-in-out'
-   }))
-   return $('#chef'+joint).animate(frames,{duration:670,delay})
-  })
-  moves.push($('#chefRays').animate([{transform:'scale(.1)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:370,delay:245}))
+  const moves=chefWave()
   greeting=moves
   await Promise.allSettled(moves.map(m=>m.finished))
   greeting=null
  }
- if(!more.disabled&&!dialog.open)dialog.showModal()
+ if(!more.disabled&&!dialog.open)await table.open()
 }
 $('#replay').onclick=()=>{
  dialog.close()
+ if(table.locked())return
  stop()
  current=writtenY=0
  scrollTo(0,0)
@@ -505,6 +565,7 @@ let writtenY=0
 function tick(now){
  const dt=Math.max(0,Math.min(90,now-last));last=now
  frame=0
+ if(table.locked())return
  if(reduce.matches){playing=false;seek=null;current=1}
  else if(playing){
   if(!document.hidden&&!dialog.open){
@@ -550,5 +611,4 @@ go.onclick=()=>{
  }
  controls(current);update()
 }
-update()
-</script></html>
+</script><script src="bowl.js"></script><script src="menu.js"></script></html>
