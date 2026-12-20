@@ -1,0 +1,183 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cơm sườn · Quán Chay Tâm Đức 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#143e27;color:#fff2cf;font:16px Arial,sans-serif}main{height:calc(354svh + 100dvh)}section{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
+.wall{position:absolute;inset:-4% 0;background:url(quan.png) center/100% 100%;z-index:-1}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+header,footer{position:absolute;left:50%;translate:-50%;text-align:center;width:100%;z-index:5}
+header{top:3%;pointer-events:none}small{display:block;font:bold clamp(9px,1.35svh,14px) Arial;letter-spacing:.21em;text-transform:uppercase}
+header strong{font:italic bold clamp(23px,3.8svh,44px) Georgia;letter-spacing:-.04em}
+button{border:0;background:none;padding:0;min-height:44px}
+#info{position:absolute;right:4%;top:3%;border-radius:50%;background:#fff1ca;color:#21482e;width:46px;height:46px;box-shadow:0 4px 0 #62291080;z-index:6}
+#info svg{vertical-align:middle}
+h1{margin:0;position:absolute;width:min(74vw,47svh);top:13%;height:40%;left:50%;translate:-50%;rotate:-5deg;transform-origin:center bottom;filter:drop-shadow(0 3px #a34820) drop-shadow(0 6px 4px #0b201b99)}
+h1 svg{width:100%;height:100%;overflow:visible}
+#dish{position:absolute;width:min(117vw,66svh);left:50%;translate:-50% 0;bottom:8%;overflow:visible;filter:drop-shadow(0 12px 6px #45130065)}
+
+#tag{position:absolute;top:49.5%;left:calc(50% - min(44vw,37svh));background:#a43116;color:#fff3cf;padding:.55em 1.25em .65em;rotate:-7deg;border:2px dashed #ffc677;outline:4px solid #a43116;border-radius:5px;box-shadow:0 8px 8px #3a190650;font-size:clamp(11px,1.48svh,18px);font-weight:bold}
+#tag b{font: bold 1.9em Georgia}#tag em{font:normal .82em Arial}
+footer{bottom:2.4%;display:flex;justify-content:center}
+#go,dialog a{background:#fff1ce;color:#24462d;border-radius:50px;padding:0 22px;box-shadow:0 4px 0 #63240c88;display:inline-flex;align-items:center;gap:12px;font-weight:bold;font-size:14px}
+#go span{font-size:22px}dialog{background:#ffefca;color:#21462b;border:0;border-radius:18px;text-align:center;padding:38px 24px;width:min(90%,390px)}dialog::backdrop{background:#091e17b8}dialog a{background:#21462b;color:white;height:48px}dialog button{position:absolute;right:0;top:0;width:48px;font-size:24px}dialog h2{font:italic bold 32px Georgia;margin:12px 0}dialog p{line-height:1.5}
+@media(min-aspect-ratio:1/1){.wall{background-size:100% 118%;background-position:center 47%}h1{width:49svh;top:13%;height:39%}#dish{width:68svh}#tag{left:calc(50% - 35svh)}}
+@media(max-aspect-ratio: 49/100){#dish{bottom:10%}#tag{top:51%}}
+@media(prefers-reduced-motion:reduce){main{height:100svh}}
+@font-face{font-family:Tay;src:url(tay.ttf);font-weight:400 700;font-display:swap}
+#intro{position:absolute;top:30%;width:100%;text-align:center;transform-origin:50% 0;text-shadow:0 3px 7px #091f18}
+#intro svg{display:block;width:min(22vw,13svh);margin:0 auto 2svh;color:#ffce66;filter:drop-shadow(0 2px 1px #4c2c14)}
+#intro small{font-weight:400;font-size:clamp(11px,1.8svh,19px);letter-spacing:.17em}
+#intro b,header strong,dialog h2{font-family:Tay,cursive;font-weight:700;font-style:normal}
+#intro b{display:block;font-size:min(16.2vw,12svh);letter-spacing:-.04em;line-height:1.45;rotate:-5deg;color:#ffdf8d;text-shadow:0 3px #974422,0 8px 12px #0d291a}
+#intro p{font-size:clamp(13px,2svh,22px);line-height:1.5;margin:2.4svh auto 0}
+#intro p:before{content:"";display:block;width:45px;height:1px;background:#ffcf70;margin:0 auto 2svh}
+#tag{padding:.35em .7em .5em;text-align:center;line-height:1.14}
+#tag i{font:700 clamp(14px,1.95svh,22px) Tay,cursive}
+#tag b{letter-spacing:-.035em}
+header strong{letter-spacing:0;font-size:clamp(23px,4svh,44px)}
+header small{font-weight:400}
+header,h1,#tag,#dish{opacity:0}
+#bar{position:absolute;bottom:0;left:0;width:100%;height:4px;background:#ffc14b;transform-origin:left}
+#go{min-width:158px;justify-content:center}
+@media(max-width:350px){#tag i{font-size:13px}#tag{left:4%}}
+@media(max-height:480px){header small:last-child{display:none}header{top:1%}#intro{top:19%}#tag i{font-size:12px}#tag b{font-size:16px}#dish{bottom:11%}footer{bottom:1%}}
+#dish{aspect-ratio:3/2;filter:none}
+#dish>svg{width:100%;display:block;filter:drop-shadow(0 12px 6px #45130065)}
+.piece{position:absolute;background-image:url(mon.png);background-repeat:no-repeat;will-change:transform,opacity}
+section{height:100dvh}
+footer{gap:8px}
+#pause{background:#fff1ce;color:#24462d;border-radius:50%;width:44px;height:44px;font-weight:bold;box-shadow:0 4px 0 #63240c88}
+@media(prefers-reduced-motion:reduce){main{height:100dvh}}
+</style>
+<main><section><div class="wall"></div>
+<div id="intro"><svg viewBox="0 0 130 76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M65 65Q34 38 65 4Q96 38 65 65ZM65 66Q24 66 20 20Q51 25 65 66ZM65 66Q106 66 110 20Q79 25 65 66ZM65 67Q18 80 2 41L26 46M65 67Q112 80 128 41L104 46"/><circle cx="65" cy="36" r="4" fill="currentColor"/></svg><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
+<header><small>Nhà hàng chay</small><strong>Tâm Đức 3</strong><small>Gò Vấp</small></header>
+<button id="info" aria-label="Danh thiếp quán"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16q3-6 6 0m2-6h6m-6 4h5"/></svg></button>
+<h1 aria-label="Cơm sườn"><svg viewBox="0 -12 272 238" preserveAspectRatio="none" fill="#fff0c5" fill-rule="nonzero">
+<defs><path id="o" d="M0 28Q0 0 30 0T60 28V73Q60 101 30 101T0 73ZM24 23V78Q24 84 30 84T36 78V23Q36 17 30 17T24 23ZM43 6Q57 5 57 -10H69Q69 12 52 15Z"/></defs>
+<g transform="translate(26 0)"><path d="M60 41H36V23Q36 17 30 17T24 23V78Q24 84 30 84T36 78V58H60V74Q60 101 30 101T0 74V27Q0 0 30 0T60 27Z"/>
+<use href="#o" x="67"/><path d="M141 100V1H174L182 54L190 1H222V100H200V44L191 100H172L163 44V100Z"/></g>
+<g fill="#ffc64b" transform="translate(0 122)"><path d="M59 34H36V23Q36 16 30 16Q24 16 24 24C24 42 60 41 60 73Q60 101 30 101T0 74V65H24V78Q24 85 30 85T36 76C36 59 1 57 1 27Q1 0 30 0T59 27Z"/>
+<path d="M67 1H91V78Q91 84 97 84T103 78V1H121Q124 -3 124 -10H136Q136 6 127 10V73Q127 101 97 101T67 73Z"/>
+<use href="#o" x="138"/><path d="M158 -4L143 -18H164L172 -4ZM211 100V1H234L250 51V1H272V100H249L233 51V100Z"/></g></svg></h1>
+<div id="dish" role="img" aria-label="Dĩa cơm với sườn chay, bì, chả trứng, khổ qua và hành">
+<svg viewBox="0 0 1536 1024"><defs><linearGradient id="cream" x2="0" y2="1"><stop stop-color="#ffecc7"/><stop offset="1" stop-color="#eec189"/></linearGradient><path id="petal" d="M0 0C-57 -60 57 -60 0 0" fill="#dc6746"/></defs>
+<ellipse cx="764" cy="509" rx="614" ry="434" fill="#bc874e"/><ellipse cx="764" cy="486" rx="614" ry="445" fill="url(#cream)" stroke="#fff0cb" stroke-width="12"/>
+<ellipse cx="764" cy="491" rx="500" ry="361" fill="#ffe5b6" stroke="#69978a" stroke-width="9"/>
+<g transform="translate(822 849) rotate(10)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="9" fill="#863e1e"/></g>
+</svg></div>
+<div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
+<footer><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
+</section></main>
+<dialog><button aria-label="Đóng">×</button><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
+<script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(1,x))
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+const crops=[[55,79,430,403],[678,29,181,473],[1040,65,465,435],[16,630,488,291],[555,626,418,280],[1200,676,160,160]]
+const parts=[]
+function add(i,x,y,w,h,angle,start,duration,dx,dy,spin,shade=1){
+ const id=parts.length
+ const [sx,sy,sw,sh]=crops[i],sprite=document.createElement('div')
+ sprite.className='piece'
+ sprite.dataset.kind=i
+ Object.assign(sprite.style,{left:(x-w/2)/15.36+'%',top:(y-h/2)/10.24+'%',width:w/15.36+'%',height:h/10.24+'%',backgroundSize:153600/sw+'% '+102400/sh+'%',backgroundPosition:100*sx/(1536-sw)+'% '+100*sy/(1024-sh)+'%',filter:'drop-shadow(0 '+(i===5?1:3)+'px 2px #54220065) brightness('+shade+')'})
+ dish.append(sprite)
+ parts.push({el:sprite,x,y,w,h,angle,start,duration,dx,dy,spin,id})
+}
+// Lower layers first, with separate arcs and landing times.
+for(let i=0;i<3;i++) add(2,[468,397,516][i],[369,314,255][i],399,290,[-23,-50,-16][i],.185+i*.037,.125,-115+i*44,570+i*60,22-i*19,.92+i*.055)
+for(let i=0;i<5;i++)add(1,775+i*86,183+[20,0,16,47,92][i],168,[314,361,369,352,306][i],31-i*3,.316+i*.024,.125,130-i*18,540+i*34,-32+i*13,[1,.95,1.06,.99,1.04][i])
+add(0,770,461,577,492,0,.446,.14,0,760,8)
+add(3,580,669,610,346,5,.546,.13,-169,690,-21)
+;[[1134,614,-17],[1061,730,-20],[1156,662,4],[1116,551,14],[1034,626,11],[1165,509,47]].forEach(([x,y,a],i)=>add(4,x,y,323,183,a,.608+i*.022,.118,100-i*24,510+i*35,43-i*15,.89+i*.032))
+;[[-60,-4],[26,-32],[47,10],[-22,-43],[3,37],[72,-16],[-37,23],[7,-6],[-30,-8],[35,29],[0,-31],[8,8]].forEach(([x,y],i)=>add(5,770+x,307+y,49+i%3*5,48,(i*73)%360,.761+i*.008,.085,Math.sin(i*13)*235,470+i%4*65,i%2?190:-155,.84+i%4*.14))
+const pieces=parts.map(o=>o.el), title=$('h1'), intro=$('#intro'), brand=$('header')
+const stops=[.18,.313,.445,.594,.758,.883,1]
+let current=0,frame=0,last=0,playing=false,seek=null
+const pause=$('#pause')
+function controls(p){
+ const end=p>=.99995
+ const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
+ pause.hidden=!playing
+ if(go.dataset.mode===mode)return
+ go.dataset.mode=mode
+ go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
+}
+function paint(p){
+ const a=ease((p-.02)/.14),scene=ease((p-.10)/.082)
+ intro.style.transform='translateY('+(-23*a)+'svh) scale('+(1-.59*a)+')'
+ intro.style.opacity=1-ease((p-.07)/.07)
+ brand.style.opacity=ease((p-.126)/.05)
+ dish.style.opacity=scene
+ dish.style.transform='translateY('+(1-scene)*48+'svh)'
+ parts.forEach(({el,x,y,w,h,angle,start,duration,dx,dy,spin,id})=>{
+  const t=clamp((p-start)/duration)
+  if(el.lastT===t)return
+  el.lastT=t
+  const u=clamp(t/.68),v=clamp((t-.68)/.32),bounce=Math.sin(v*3*Math.PI)*(1-v)**2
+  el.style.opacity=ease(t/.21)
+  const drift=dx*(1-u)**1.5, lift=dy*(1-u*u)+(id>=16?58:39)*Math.abs(bounce)
+  el.style.transform='translate3d('+100*drift/w+'%,'+(-100*lift/h)+'%,0) rotate('+(angle+spin*(1-u)**2+5*bounce)+'deg)'
+ })
+ const t=clamp((p-.883)/.096),pop=1+2.7*(t-1)**3+1.7*(t-1)**2
+ title.style.opacity=scene
+ title.style.transform='scale('+(.71+.29*pop)+') translateY('+(-22*(1-pop))+'%)'
+ tag.style.transform='scale('+pop+')'
+ tag.style.opacity=clamp(t*4)
+ $('.wall').style.transform='translateY('+(3-6*p)+'%)'
+ $('#bar').style.transform='scaleX('+p+')'
+ controls(p)
+}
+// Intro covers 1.08 screens. The remaining 82% now takes 2.46 screens.
+const range=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
+const distance=p=>(p<=.18?2*p:p+.18)/1.18
+const timeline=d=>d<=.36/1.18?d*.59:d*1.18-.18
+let writtenY=0
+function tick(now){
+ const dt=Math.max(0,Math.min(90,now-last));last=now
+ frame=0
+ if(reduce.matches){playing=false;seek=null;current=1}
+ else if(playing){
+  if(!document.hidden&&!dialog.open){
+   // Follow native scrolling without cancelling playback or fighting momentum.
+   const manual=Math.abs(scrollY-writtenY)>.01
+   if(manual){
+    current=clamp(timeline(clamp(scrollY/range())))
+    seek=null
+   }else if(seek){
+    seek.ms+=dt
+    const t=clamp(seek.ms/seek.duration)
+    current=seek.from+(seek.to-seek.from)*ease(t)
+    if(t===1)seek=null
+   }else current=Math.min(1,current+dt/(current<.18?14500:22500))
+   if(current>=.99995){playing=false;current=1}
+   if(!manual)scrollTo(0,Math.round(distance(current)*range()))
+   writtenY=scrollY
+  }
+ }else{
+  const target=clamp(timeline(clamp(scrollY/range())))
+  current=Math.abs(target-current)<.0002?target:current+(target-current)*(1-Math.exp(-dt/68))
+  if(current!==target)update()
+ }
+ paint(current)
+ if(playing&&!dialog.open)update()
+}
+function update(){if(!frame)frame=requestAnimationFrame(tick)}
+function stop(){playing=false;seek=null;update()}
+onscroll=onresize=update
+reduce.onchange=stop
+$('#info').onclick=()=>dialog.showModal()
+dialog.onclose=()=>{last=performance.now();update()}
+$('dialog button').onclick=()=>dialog.close()
+pause.onclick=()=>{stop();go.focus({preventScroll:true})}
+go.onclick=()=>{
+ if(reduce.matches)return dialog.showModal()
+ if(playing){
+  const next=stops.find(s=>s>(seek?.to??current)+.002)??1
+  seek={from:current,to:next,ms:0,duration:Math.min(950,320+3000*(next-current))}
+ }else{
+  if(current>=.99995){current=0;scrollTo(0,0)}
+  writtenY=scrollY;playing=true;last=performance.now()
+ }
+ controls(current);update()
+}
+update()
+</script></html>
