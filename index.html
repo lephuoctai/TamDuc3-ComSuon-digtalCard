@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cơm sườn · Quán Chay Tâm Đức 3</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.svg"><title>Cơm sườn · Quán Chay Tâm Đức 3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#143e27;color:#fff2cf;font:16px Arial,sans-serif}main{height:calc(354svh + 100dvh)}section{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
 .wall{position:absolute;inset:-4% 0;background:url(quan.png) center/100% 100%;z-index:-1}
@@ -22,8 +22,8 @@ footer{bottom:2.4%;display:flex;justify-content:center}
 @media(max-aspect-ratio: 49/100){#dish{bottom:10%}#tag{top:51%}}
 @media(prefers-reduced-motion:reduce){main{height:100svh}}
 @font-face{font-family:Tay;src:url(tay.ttf);font-weight:400 700;font-display:swap}
-#intro{position:absolute;top:30%;width:100%;text-align:center;transform-origin:50% 0;text-shadow:0 3px 7px #091f18}
-#intro svg{display:block;width:min(22vw,13svh);margin:0 auto 2svh;color:#ffce66;filter:drop-shadow(0 2px 1px #4c2c14)}
+#intro{position:absolute;top:21%;width:100%;text-align:center;transform-origin:50% 0;text-shadow:0 3px 7px #091f18}
+#intro img,dialog img{display:block;width:min(37vw,20svh);height:auto;margin:0 auto 2svh;filter:drop-shadow(0 5px 5px #09201370)}dialog img{width:min(92px,14svh);margin-bottom:16px}
 #intro small{font-weight:400;font-size:clamp(11px,1.8svh,19px);letter-spacing:.17em}
 #intro b,header strong,dialog h2{font-family:Tay,cursive;font-weight:700;font-style:normal}
 #intro b{display:block;font-size:min(16.2vw,12svh);letter-spacing:-.04em;line-height:1.45;rotate:-5deg;color:#ffdf8d;text-shadow:0 3px #974422,0 8px 12px #0d291a}
@@ -48,7 +48,7 @@ footer{gap:8px}
 @media(prefers-reduced-motion:reduce){main{height:100dvh}}
 </style>
 <main><section><div class="wall"></div>
-<div id="intro"><svg viewBox="0 0 130 76" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M65 65Q34 38 65 4Q96 38 65 65ZM65 66Q24 66 20 20Q51 25 65 66ZM65 66Q106 66 110 20Q79 25 65 66ZM65 67Q18 80 2 41L26 46M65 67Q112 80 128 41L104 46"/><circle cx="65" cy="36" r="4" fill="currentColor"/></svg><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
+<div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
 <header><small>Nhà hàng chay</small><strong>Tâm Đức 3</strong><small>Gò Vấp</small></header>
 <button id="info" aria-label="Danh thiếp quán"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16q3-6 6 0m2-6h6m-6 4h5"/></svg></button>
 <h1 aria-label="Cơm sườn"><svg viewBox="0 -12 272 238" preserveAspectRatio="none" fill="#fff0c5" fill-rule="nonzero">
@@ -67,7 +67,7 @@ footer{gap:8px}
 <div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
 <footer><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
 </section></main>
-<dialog><button aria-label="Đóng">×</button><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
+<dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
 <script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
