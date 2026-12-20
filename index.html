@@ -46,6 +46,26 @@ section{height:100dvh}
 footer{gap:8px}
 #pause{background:#fff1ce;color:#24462d;border-radius:50%;width:44px;height:44px;font-weight:bold;box-shadow:0 4px 0 #63240c88}
 @media(prefers-reduced-motion:reduce){main{height:100dvh}}
+
+.piece,#tag{pointer-events:none}
+.piece button{position:absolute;inset:0;min-height:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
+.piece button:disabled{pointer-events:none}
+.piece:has(:focus-visible){outline:2px solid #884022;border-radius:40%}
+.piece.held{z-index:30}
+.held button{cursor:grabbing}
+#dish:has(.held){z-index:7}
+.piece[data-kind="0"] button{clip-path:ellipse(47% 46% at 50% 50%)}
+.piece[data-kind="1"] button{clip-path:inset(4% 11% round 35%)}
+.piece[data-kind="2"] button{clip-path:ellipse(45% 43% at 50% 51%)}
+.piece[data-kind="3"] button{clip-path:polygon(3% 8%,55% 10%,97% 71%,93% 94%,52% 90%,8% 44%)}
+.piece[data-kind="4"] button{clip-path:polygon(5% 73%,9% 44%,36% 20%,69% 6%,88% 14%,96% 35%,91% 60%,61% 85%,30% 93%,11% 84%)}
+.piece[data-kind="5"] button{inset:-24%;width:148%;height:148%;border-radius:50%}
+#foodName{position:fixed;z-index:12;pointer-events:none;background:#fff1cc;border:2px solid #ba7329;color:#533012;padding:9px 16px;border-radius:9px;box-shadow:0 3px 0 #773311,0 8px 13px #36190755;font:bold 16px Georgia,serif;white-space:nowrap;transform-origin:var(--tip) bottom}
+#foodName::after{content:"";position:absolute;left:var(--tip);bottom:-8px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#fff1cc;border:solid #a75721;border-width:0 2px 2px 0}
+#foodName.below::after{top:-8px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+#hint{position:absolute;bottom:100%;margin:0 0 6px;font-size:13px;text-shadow:0 1px 4px #431c06,0 1px 2px #431c06;pointer-events:none}
+@media(max-height:710px){#hint{display:none}}
+
 </style>
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
@@ -58,14 +78,14 @@ footer{gap:8px}
 <g fill="#ffc64b" transform="translate(0 122)"><path d="M59 34H36V23Q36 16 30 16Q24 16 24 24C24 42 60 41 60 73Q60 101 30 101T0 74V65H24V78Q24 85 30 85T36 76C36 59 1 57 1 27Q1 0 30 0T59 27Z"/>
 <path d="M67 1H91V78Q91 84 97 84T103 78V1H121Q124 -3 124 -10H136Q136 6 127 10V73Q127 101 97 101T67 73Z"/>
 <use href="#o" x="138"/><path d="M158 -4L143 -18H164L172 -4ZM211 100V1H234L250 51V1H272V100H249L233 51V100Z"/></g></svg></h1>
-<div id="dish" role="img" aria-label="Dĩa cơm với sườn chay, bì, chả trứng, khổ qua và hành">
+<div id="dish" role="group" aria-label="Dĩa cơm với sườn chay, bì, chả trứng, khổ qua và hành">
 <svg viewBox="0 0 1536 1024"><defs><linearGradient id="cream" x2="0" y2="1"><stop stop-color="#ffecc7"/><stop offset="1" stop-color="#eec189"/></linearGradient><path id="petal" d="M0 0C-57 -60 57 -60 0 0" fill="#dc6746"/></defs>
 <ellipse cx="764" cy="509" rx="614" ry="434" fill="#bc874e"/><ellipse cx="764" cy="486" rx="614" ry="445" fill="url(#cream)" stroke="#fff0cb" stroke-width="12"/>
 <ellipse cx="764" cy="491" rx="500" ry="361" fill="#ffe5b6" stroke="#69978a" stroke-width="9"/>
 <g transform="translate(822 849) rotate(10)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="9" fill="#863e1e"/></g>
 </svg></div>
 <div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
-<footer><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
+<div id="foodName" role="status" hidden></div><footer><span id="hint" hidden>Chạm để xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
 </section></main>
 <dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
 <script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -90,12 +110,87 @@ add(3,580,669,610,346,5,.546,.13,-169,690,-21)
 ;[[1134,614,-17],[1061,730,-20],[1156,662,4],[1116,551,14],[1034,626,11],[1165,509,47]].forEach(([x,y,a],i)=>add(4,x,y,323,183,a,.608+i*.022,.118,100-i*24,510+i*35,43-i*15,.89+i*.032))
 ;[[-60,-4],[26,-32],[47,10],[-22,-43],[3,37],[72,-16],[-37,23],[7,-6],[-30,-8],[35,29],[0,-31],[8,8]].forEach(([x,y],i)=>add(5,770+x,307+y,49+i%3*5,48,(i*73)%360,.761+i*.008,.085,Math.sin(i*13)*235,470+i%4*65,i%2?190:-155,.84+i%4*.14))
 const pieces=parts.map(o=>o.el), title=$('h1'), intro=$('#intro'), brand=$('header')
+
+const names=['Cơm','Sườn chay','Bì chay','Chả trứng (công nghiệp)','Rau xào','Hành lá']
+const sign=$('#foodName')
+let drag=null,hideTimer
+function hideSign(){clearTimeout(hideTimer);sign.hidden=true}
+function showSign(el,x,y){
+ hideSign()
+ sign.textContent=names[el.dataset.kind]
+ sign.hidden=false
+ const w=sign.offsetWidth,h=sign.offsetHeight
+ const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))
+ const below=y<h+28
+ sign.classList.toggle('below',below)
+ sign.style.left=left+'px'
+ sign.style.top=(below?y+16:y-h-16)+'px'
+ sign.style.setProperty('--tip',Math.max(10,Math.min(w-14,x-left-2))+'px')
+ if(!reduce.matches)sign.animate([{transform:'scale(.75)',opacity:0},{transform:'scale(1.06)',offset:.7},{transform:'scale(1)',opacity:1}],{duration:220})
+ hideTimer=setTimeout(hideSign,2200)
+}
+function grab(e){
+ if(drag||!e.isPrimary||e.button!==0)return
+ const btn=e.currentTarget,el=btn.parentElement
+ const pos=getComputedStyle(el).translate.split(' ').map(parseFloat)
+ const x=pos[0]||0,y=pos[1]||0
+ el.getAnimations().forEach(a=>a.cancel())
+ el.style.translate=x+'px '+y+'px'
+ btn.setPointerCapture(e.pointerId)
+ drag={el,id:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,baseX:x,baseY:y,moved:false}
+}
+function moveFood(e){
+ if(!drag||e.pointerId!==drag.id)return
+ const d=drag,dx=e.clientX-d.startX,dy=e.clientY-d.startY
+ if(!d.moved&&Math.hypot(dx,dy)<6)return
+ d.moved=true
+ d.x=d.baseX+dx;d.y=d.baseY+dy
+ d.el.classList.add('held')
+ d.el.style.translate=d.x+'px '+d.y+'px'
+}
+function releaseFood(e){
+ if(!drag||e&&e.pointerId!==drag.id)return
+ if(e?.type==='pointerup')moveFood(e)
+ const {el,x,y,moved}=drag
+ drag=null
+ if(!moved&&e?.type==='pointerup')showSign(el,e.clientX,e.clientY)
+ el.style.translate='none'
+ if(reduce.matches||!e||Math.hypot(x,y)<1){el.classList.remove('held');return}
+ const bounce=Math.min(.075,16/Math.hypot(x,y))
+ const frames=[1,-bounce,bounce*.4,-bounce*.13,0].map((n,i)=>({
+  translate:x*n+'px '+y*n+'px',offset:[0,.54,.76,.9,1][i],
+  easing:i?'ease-in-out':'cubic-bezier(.23,.62,.44,1)'
+ }))
+ const back=el.animate(frames,{duration:610})
+ back.onfinish=()=>el.classList.remove('held')
+}
+for(const el of pieces){
+ const btn=document.createElement('button')
+ btn.disabled=true
+ btn.setAttribute('aria-label',names[el.dataset.kind])
+ btn.onpointerdown=grab
+ btn.onpointermove=moveFood
+ btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=releaseFood
+ btn.onclick=e=>{
+  if(e.detail!==0)return
+  const r=el.getBoundingClientRect()
+  showSign(el,r.left+r.width/2,r.top+r.height/2)
+ }
+ el.append(btn)
+}
+addEventListener('pointerdown',hideSign,true)
+addEventListener('scroll',()=>{if(!playing)hideSign()},{passive:true})
+addEventListener('resize',hideSign)
+addEventListener('blur',()=>releaseFood())
+addEventListener('keydown',e=>{if(e.key==='Escape'){hideSign();releaseFood()}})
+
 const stops=[.18,.313,.445,.594,.758,.883,1]
 let current=0,frame=0,last=0,playing=false,seek=null
 const pause=$('#pause')
 function controls(p){
  const end=p>=.99995
  const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
+ $("#hint").hidden=!end
  pause.hidden=!playing
  if(go.dataset.mode===mode)return
  go.dataset.mode=mode
@@ -111,6 +206,8 @@ function paint(p){
  parts.forEach(({el,x,y,w,h,angle,start,duration,dx,dy,spin,id})=>{
   const t=clamp((p-start)/duration)
   if(el.lastT===t)return
+  if(el.lastT===1&&t<1&&drag?.el===el)releaseFood()
+  el.firstElementChild.disabled=t<1
   el.lastT=t
   const u=clamp(t/.68),v=clamp((t-.68)/.32),bounce=Math.sin(v*3*Math.PI)*(1-v)**2
   el.style.opacity=ease(t/.21)
