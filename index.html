@@ -41,7 +41,7 @@ header,h1,#tag,#dish{opacity:0}
 @media(max-height:480px){header small:last-child{display:none}header{top:1%}#intro{top:19%}#tag i{font-size:12px}#tag b{font-size:16px}#dish{bottom:11%}footer{bottom:1%}}
 #dish{aspect-ratio:3/2;filter:none}
 #dish>svg{width:100%;display:block;filter:drop-shadow(0 12px 6px #45130065)}
-.piece{position:absolute;background-image:url(mon.png);background-repeat:no-repeat;will-change:transform,opacity}
+.piece,#ribGuide .sample{position:absolute;background-image:url(mon.png);background-repeat:no-repeat;will-change:transform,opacity}
 section{height:100dvh}
 footer{gap:8px}
 #pause{background:#fff1ce;color:#24462d;border-radius:50%;width:44px;height:44px;font-weight:bold;box-shadow:0 4px 0 #63240c88}
@@ -129,6 +129,50 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
 @keyframes speakerPop{0%,100%{transform:none}25%{transform:scale(.86) rotate(-10deg)}54%{transform:scale(1.17) rotate(7deg)}77%{transform:scale(.97) rotate(-3deg)}}
 @keyframes unmute{from{opacity:1}to{opacity:0}}
 @keyframes swell{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* The guide is visual only. The actual ingredient always owns the hit area. */
+#ribGuide{position:absolute;inset:0;z-index:4;pointer-events:none;user-select:none;--lift:clamp(50px,11svh,108px);--shift:min(7vw,38px)}
+#ribGuide[hidden],#ribGuide[data-step=tap] .sample{display:none}
+#ribGuide .sample{opacity:0}
+#ribGuide .tip{position:absolute;width:clamp(44px,7.3svh,66px);aspect-ratio:1;transform-origin:0 0}
+#ribGuide svg{position:absolute;width:100%;left:-35%;top:-5%;transform-origin:35% 5%;rotate:-23deg;filter:drop-shadow(0 3px 2px #60250765)}
+#ribGuide .tip:before{content:"";position:absolute;left:0;top:0;translate:-50% -50%;width:58%;height:58%;border:3px solid #fff9d7;border-radius:50%;box-shadow:0 0 0 2px #d56719,0 2px 7px #6d310570;background:#ffc34344}
+#hint[data-guide]:not([hidden]){display:block;font-weight:bold;color:#fff5d7;font-size:clamp(12px,1.65svh,16px)}
+@media(max-height:710px){#hint[data-guide]:not([hidden]){background:#18402ff5;padding:4px 10px;border-radius:15px;margin-bottom:4px;box-shadow:0 2px 4px #491b0b55}}
+@media(prefers-reduced-motion:no-preference){
+ #ribGuide[data-step=tap] svg{animation:tapRib 1.42s ease-in-out infinite}
+ #ribGuide[data-step=tap] .tip:before{animation:tapRing 1.42s ease-out infinite}
+ #ribGuide[data-step=drag] .tip{animation:dragHand 2.45s ease-in-out infinite}
+ #ribGuide[data-step=drag] .sample{animation:dragSample 2.45s ease-in-out infinite}
+ #ribGuide[data-step=drag] .tip:before{animation:releaseRing 2.45s ease-out infinite}
+}
+@keyframes tapRib{
+ 0%,75%,100%{transform:translate(2px,10px) scale(1.05)}
+ 31%{transform:translate(0,0) scale(.86)}
+ 48%{transform:translate(1px,4px) scale(.99)}
+}
+@keyframes tapRing{
+ 0%,28%{opacity:.65;scale:.68}
+ 32%{opacity:1;scale:.73}
+ 70%,100%{opacity:0;scale:1.65}
+}
+@keyframes dragHand{
+ 0%,100%{transform:translateY(8px)}
+ 12%,20%{transform:scale(.89)}
+ 50%,56%{transform:translate(var(--shift),calc(-1 * var(--lift))) scale(.89)}
+ 65%{transform:translate(var(--shift),calc(-1 * var(--lift))) scale(1.08)}
+ 86%{transform:translateY(8px)}
+}
+@keyframes dragSample{
+ 0%,12%,84%,100%{opacity:0;translate:0 0}
+ 20%{opacity:.96;translate:0 0}
+ 50%,56%{opacity:.96;translate:var(--shift) calc(-1 * var(--lift))}
+ 72%{opacity:.86;translate:0 5px}
+ 78%{opacity:.5;translate:0 -2px}
+}
+@keyframes releaseRing{
+ 0%,56%{opacity:.8;scale:.7}
+ 70%,100%{opacity:0;scale:1.5}
+}
 </style>
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
@@ -154,6 +198,16 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
 <g transform="translate(822 849) rotate(10)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="9" fill="#863e1e"/></g>
 </svg></div>
 <div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
+<div id="ribGuide" hidden aria-hidden="true">
+ <div class="tip">
+  <svg viewBox="0 0 64 64" fill="#fff6dc" stroke="#65301e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M21 51C18 45 7 35 6 30Q5 23 12 25L19 31V8C19 1 28 1 28 8V24V19C28 13 37 13 37 20V24V21C37 16 46 16 46 23V27V25C46 20 55 21 55 27V36Q55 43 49 51Z"/>
+   <path d="M19 33Q30 32 32 40" fill="none" stroke="#cb8860" stroke-width="2"/>
+   <rect x="19" y="49" width="33" height="12" rx="4" fill="#ffca54"/>
+   <circle cx="45" cy="55" r="1.8" fill="#65301e" stroke="none"/>
+  </svg>
+ </div>
+</div>
 <div id="foodName" role="status" hidden></div><div id="welcomeAudio" role="status"><div class="announcement">
  <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none">
   <path fill="currentColor" stroke-linejoin="round" d="M3 12H8L14 6V26L8 20H3Z"/>
@@ -164,7 +218,7 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  </svg>
  <span>Hãy mở loa lớn để <br>cùng khám phá.</span></div>
 </div>
-<footer><span id="hint" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
+<footer><span id="hint" aria-live="polite" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
 <svg aria-hidden="true" viewBox="312 106 646 670" fill="#fff" stroke="#402538" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <clipPath id="chefFace"><path d="M520 314Q497 312 493 275L486 238L494 218L495 195Q521 160 570 147Q595 142 639 160L661 181L718 208Q743 221 738 254L738 289Q721 334 682 345L671 360L662 359Q658 403 633 415Q592 448 549 405L537 380L536 356L521 338Z"/></clipPath>
@@ -225,7 +279,30 @@ const pieces=parts.map(o=>o.el), title=$('h1'), intro=$('#intro'), brand=$('head
 const names=['Cơm','Sườn chay','Bì chay','Chả trứng (công nghiệp)','Rau xào','Hành lá']
 const sign=$('#foodName')
 let drag=null,hideTimer
-function hideSign(){clearTimeout(hideTimer);sign.hidden=true}
+// Guide progress lasts for this page visit, including replay and reverse scroll.
+const guide=$('#ribGuide'),hint=$('#hint'),originalHint=hint.textContent
+const rib=parts.filter(part=>part.el.dataset.kind==='1').at(-1)
+const sample=rib.el.cloneNode(false)
+sample.className='sample'
+sample.style.transform='rotate('+rib.angle+'deg)'
+guide.prepend(sample)
+dish.append(guide)
+Object.assign(guide.querySelector('.tip').style,{left:rib.x/15.36+'%',top:rib.y/10.24+'%'})
+let lesson='tap',atEnd=false
+function updateLesson(){
+ const active=atEnd&&lesson!=='done'
+ guide.hidden=!active||!!drag||!sign.hidden||!!dish.querySelector('.held')
+ if(guide.dataset.step!==lesson)guide.dataset.step=lesson
+ hint.toggleAttribute('data-guide',active)
+ const label=!active?originalHint:lesson==='tap'?'Chạm vào sườn chay':'Kéo miếng sườn rồi thả'
+ if(hint.textContent!==label)hint.textContent=label
+}
+function learn(el,action){
+ if(!atEnd||el.dataset.kind!=='1'||lesson!==action)return
+ lesson=action==='tap'?'drag':'done'
+ updateLesson()
+}
+function hideSign(){clearTimeout(hideTimer);sign.hidden=true;updateLesson()}
 function showSign(el,x,y){
  hideSign()
  feedback.tap(+el.dataset.kind);sign.textContent=names[el.dataset.kind]
@@ -238,7 +315,10 @@ function showSign(el,x,y){
  sign.style.top=(below?y+16:y-h-16)+'px'
  sign.style.setProperty('--tip',Math.max(10,Math.min(w-14,x-left-2))+'px')
  if(!reduce.matches)sign.animate([{transform:'scale(.75)',opacity:0},{transform:'scale(1.06)',offset:.7},{transform:'scale(1)',opacity:1}],{duration:220})
- hideTimer=setTimeout(hideSign,2200)
+ const tappedRib=atEnd&&el.dataset.kind==='1'&&lesson==='tap'
+ learn(el,'tap')
+ updateLesson()
+ hideTimer=setTimeout(hideSign,tappedRib?1050:2200)
 }
 function grab(e){
  if(drag||!e.isPrimary||e.button!==0)return
@@ -248,7 +328,8 @@ function grab(e){
  el.getAnimations().forEach(a=>a.cancel())
  el.style.translate=x+'px '+y+'px'
  btn.setPointerCapture(e.pointerId)
- drag={el,id:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,baseX:x,baseY:y,moved:false}
+ drag={el,id:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,baseX:x,baseY:y,moved:false,startedAtEnd:atEnd}
+ updateLesson()
 }
 function moveFood(e){
  if(!drag||e.pointerId!==drag.id)return
@@ -262,11 +343,12 @@ function moveFood(e){
 function releaseFood(e){
  if(!drag||e&&e.pointerId!==drag.id)return
  if(e?.type==='pointerup')moveFood(e)
- const {el,x,y,moved}=drag
+ const {el,x,y,moved,startedAtEnd}=drag
  drag=null
+ if(moved&&startedAtEnd&&e?.type==='pointerup')learn(el,'drag')
  if(!moved&&e?.type==='pointerup')showSign(el,e.clientX,e.clientY)
  el.style.translate='none'
- if(reduce.matches||!e||Math.hypot(x,y)<1){el.classList.remove('held');return}
+ if(reduce.matches||!e||Math.hypot(x,y)<1){el.classList.remove('held');updateLesson();return}
  if(moved)feedback.rush(false)
  const bounce=Math.min(.075,16/Math.hypot(x,y))
  const frames=[1,-bounce,bounce*.4,-bounce*.13,0].map((n,i)=>({
@@ -278,7 +360,7 @@ function releaseFood(e){
   const hit=setTimeout(()=>{if(back.playState!=='idle')feedback.land(+el.dataset.kind,true)},285)
   back.oncancel=()=>clearTimeout(hit)
  }
- back.onfinish=()=>el.classList.remove('held')
+ back.onfinish=()=>{el.classList.remove('held');updateLesson()}
 }
 for(const el of pieces){
  const btn=document.createElement('button')
@@ -320,8 +402,22 @@ const joints=[
  ['Wrist',96,11,-14,7,-3]
 ]
 let greeting
+// A touch immediately after a captured drag can end without a compatibility click.
+let morePress,moreFallback
+more.onpointerdown=e=>{
+ if(e.isPrimary&&e.pointerType==='touch')morePress={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
+more.onpointercancel=()=>{morePress=null}
+more.onpointerup=e=>{
+ const press=morePress
+ morePress=null
+ if(!press||press.id!==e.pointerId||Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)return
+ clearTimeout(moreFallback)
+ moreFallback=setTimeout(()=>{if(!more.disabled&&!dialog.open&&!greeting)more.click()},120)
+}
 more.onclick=async()=>{
- if(greeting||more.disabled)return
+ clearTimeout(moreFallback)
+ if(greeting||more.disabled||dialog.open)return
  hideSign()
  if(!reduce.matches){
   feedback.tap(4)
@@ -354,7 +450,8 @@ function controls(p){
  const covered=rise>=.78
  const fade=covered?0:1-.75*ease((rise-.48)/.30)
  const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
- $("#hint").hidden=!end
+ hint.hidden=!end
+ if(atEnd!==end){atEnd=end;updateLesson()}
  if(more.hidden&&rise>0){
   more.hidden=false
   alignGlove()
