@@ -72,6 +72,20 @@ footer{gap:8px}
 #mix label{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:44px;cursor:pointer;font-size:15px;font-weight:bold}
 #mix input{accent-color:#34643b;width:21px;height:21px}
 #mix label:has(:disabled){opacity:.5}
+#go[hidden]{display:none}
+#more{position:relative;margin-left:38px;padding:0 19px 0 48px;border-radius:40px;color:#19402c;background:#ffdb78;box-shadow:0 4px #893b16,0 6px 13px #42150066;font:bold 15px Arial}
+#more span{font:24px/1 Arial;vertical-align:-2px;margin-left:6px}
+#more svg{position:absolute;left:-45px;bottom:-3px;width:clamp(75px,10svh,94px);overflow:visible;filter:drop-shadow(0 3px 2px #48261e55)}
+#chefSpine{transform-origin:598px 701px}
+#chefNeck{transform-origin:596px 407px}
+#chefShoulder{transform-origin:709px 503px}
+#chefElbow{transform-origin:756px 657px}
+#chefWrist{transform-origin:819px 549px}
+#chefRays{transform-origin:837px 364px}
+#hint{margin-left:92px;font-size:12px;white-space:nowrap}
+#replay{position:static;width:auto;margin:14px auto -15px;display:block;font-size:15px;font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+@media(max-height:700px){#more svg{width:69px;left:-32px}#more{padding-left:43px}}
+@media(prefers-reduced-motion:reduce){#replay{display:none}}
 </style>
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
@@ -97,9 +111,41 @@ footer{gap:8px}
 <g transform="translate(822 849) rotate(10)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="9" fill="#863e1e"/></g>
 </svg></div>
 <div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
-<div id="foodName" role="status" hidden></div><footer><span id="hint" hidden>Chạm để xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
+<div id="foodName" role="status" hidden></div><footer><span id="hint" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
+<svg aria-hidden="true" viewBox="312 106 646 670" fill="#fff" stroke="#402538" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <clipPath id="chefFace"><path d="M520 314Q497 312 493 275L486 238L494 218L495 195Q521 160 570 147Q595 142 639 160L661 181L718 208Q743 221 738 254L738 289Q721 334 682 345L671 360L662 359Q658 403 633 415Q592 448 549 405L537 380L536 356L521 338Z"/></clipPath>
+ </defs>
+ <path fill="#92bf31" stroke="#fff9e9" stroke-width="28" d="M608 735C462 671 292 501 360 324Q438 178 612 275Q785 159 866 335C942 506 765 680 608 735Z"/>
+ <g id="chefSpine">
+  <path d="M432 669L423 565Q422 494 546 448L649 424Q769 453 789 558L744 662Q620 789 432 669Z"/>
+  <path fill="#dee4f1" stroke="none" d="M459 571L529 697L466 678ZM697 514L743 622L710 682L675 702Z"/>
+  <path d="M553 375L553 456L569 487L650 435L650 361Z" fill="#ffdfbf"/>
+  <path d="M550 421Q519 440 554 490L665 438L650 406L569 474Z" fill="#465e7d"/>
+  <path d="M552 489L654 489L624 714" fill="none"/>
+  <g fill="#334962" stroke="none"><circle cx="522" cy="527" r="13"/><circle cx="620" cy="527" r="13"/><circle cx="520" cy="593" r="13"/><circle cx="611" cy="593" r="13"/></g>
+  <path d="M468 501Q390 522 376 641Q368 697 448 708L556 710L557 634L461 621L480 557"/>
+  <path d="M550 639Q615 607 656 645L642 696L546 705Z" fill="#ffdfbf"/>
+  <path d="M505 621L565 627L557 715L498 714Z" fill="#f9f8fc"/>
+  <g id="chefNeck"><image x="54" y="66" width="842" height="800" clip-path="url(#chefFace)" id="chefPortrait"/></g>
+  <g id="chefShoulder">
+   <path d="M703 463Q780 466 814 632Q832 708 757 713Q698 710 684 563" />
+   <g id="chefElbow">
+    <path d="M700 660Q702 711 757 714Q810 716 867 552L783 507L709 627" />
+    <g id="chefWrist" fill="#ffdfbf">
+     <path d="M797 563L780 523Q753 493 764 454L792 407L797 350Q829 331 841 387L839 429L903 443Q934 451 914 483Q925 507 905 520Q912 544 892 552Q882 580 852 578L841 595Z"/>
+     <path d="M914 483L870 474M905 520L863 511M892 552L855 544" fill="none" stroke-width="8"/>
+    </g>
+    <path d="M774 503L870 558L848 607L745 552Z" fill="#465e7d"/>
+    <circle cx="787" cy="542" r="9" stroke="none"/>
+   </g>
+  </g>
+ </g>
+ <path id="chefRays" stroke="#ffdf72" stroke-width="19" d="M804 293L786 244M856 304L887 243M898 338L948 318"/>
+</svg>
+Khám phá thêm <span aria-hidden="true">›</span></button></footer><div id="bar"></div>
 </section></main>
-<dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
+<dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a><button id="replay">↻ Xem lại món</button></dialog>
 <script src="sound.js"></script><script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
@@ -204,14 +250,56 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){hideSign();releaseFood()}})
 const stops=[.18,.313,.445,.594,.758,.883,1]
 let current=0,frame=0,last=0,playing=false,seek=null
 const pause=$('#pause')
+const more=$('#more')
+$('#chefPortrait').setAttribute('href',$('#intro img').src)
+const joints=[
+ // Joint, delay, angles for anticipation, lift, recoil and settle.
+ ['Spine',0,-5,6,-2,1],
+ ['Neck',52,8,-11,5,-2],
+ ['Shoulder',28,6,-9,4,-2],
+ ['Elbow',65,12,-18,8,-3],
+ ['Wrist',96,11,-14,7,-3]
+]
+let greeting
+more.onclick=async()=>{
+ if(greeting)return
+ hideSign()
+ if(!reduce.matches){
+  feedback.tap(4)
+  const moves=joints.map(([joint,delay,...angles])=>{
+   const frames=[0,...angles,0].map((angle,i)=>({
+    transform:'rotate('+angle+'deg)',
+    offset:[0,.19,.45,.68,.85,1][i],easing:'ease-in-out'
+   }))
+   return $('#chef'+joint).animate(frames,{duration:670,delay})
+  })
+  moves.push($('#chefRays').animate([{transform:'scale(.1)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:370,delay:245}))
+  greeting=moves
+  await Promise.allSettled(moves.map(m=>m.finished))
+  greeting=null
+ }
+ if(!more.hidden&&!dialog.open)dialog.showModal()
+}
+$('#replay').onclick=()=>{
+ dialog.close()
+ stop()
+ current=writtenY=0
+ scrollTo(0,0)
+ paint(0)
+ go.focus({preventScroll:true})
+ go.click()
+}
 function controls(p){
  const end=p>=.99995
  const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
  $("#hint").hidden=!end
  pause.hidden=!playing
+ more.hidden=!end
+ go.hidden=end
+ if(!end&&greeting)greeting.forEach(m=>m.cancel())
  if(go.dataset.mode===mode)return
  go.dataset.mode=mode
- go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
+ go.innerHTML={card:'Danh thiếp quán',end:'',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
 }
 function paint(p){
  const a=ease((p-.02)/.14),scene=ease((p-.10)/.082)
