@@ -66,10 +66,22 @@ footer{gap:8px}
 #hint{position:absolute;bottom:100%;margin:0 0 6px;font-size:13px;text-shadow:0 1px 4px #431c06,0 1px 2px #431c06;pointer-events:none}
 @media(max-height:710px){#hint{display:none}}
 
+#sound{position:absolute;top:3%;left:4%;z-index:9;width:46px;height:46px;border-radius:50%;background:#fff1ca;color:#21482e;box-shadow:0 4px 0 #62291080;display:grid;place-items:center}
+#sound:not(.silent) .slash{display:none}
+#mix{position:absolute;top:calc(3% + 55px);left:4%;background:#fff1ca;color:#21482e;padding:6px 16px;border-radius:16px;z-index:10;box-shadow:0 5px 12px #31190466}
+#mix label{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:44px;cursor:pointer;font-size:15px;font-weight:bold}
+#mix input{accent-color:#34643b;width:21px;height:21px}
+#mix label:has(:disabled){opacity:.5}
 </style>
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
 <header><small>Nhà hàng chay</small><strong>Tâm Đức 3</strong><small>Gò Vấp</small></header>
+<button id="sound" aria-label="Âm thanh và rung" aria-expanded="false" aria-controls="mix"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/><path class="slash" d="M2 2l20 20"/></svg></button>
+<div id="mix" hidden>
+<label>Nhạc nền<input type="checkbox" id="music" checked></label>
+<label>Hiệu ứng<input type="checkbox" id="fx" checked></label>
+<label>Rung<input type="checkbox" id="buzz" checked></label>
+</div>
 <button id="info" aria-label="Danh thiếp quán"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16q3-6 6 0m2-6h6m-6 4h5"/></svg></button>
 <h1 aria-label="Cơm sườn"><svg viewBox="0 -12 272 238" preserveAspectRatio="none" fill="#fff0c5" fill-rule="nonzero">
 <defs><path id="o" d="M0 28Q0 0 30 0T60 28V73Q60 101 30 101T0 73ZM24 23V78Q24 84 30 84T36 78V23Q36 17 30 17T24 23ZM43 6Q57 5 57 -10H69Q69 12 52 15Z"/></defs>
@@ -88,7 +100,7 @@ footer{gap:8px}
 <div id="foodName" role="status" hidden></div><footer><span id="hint" hidden>Chạm để xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button></footer><div id="bar"></div>
 </section></main>
 <dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm sườn · 30.000 VNĐ<br>Chả có trứng.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a></dialog>
-<script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+<script src="sound.js"></script><script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
 const crops=[[55,79,430,403],[678,29,181,473],[1040,65,465,435],[16,630,488,291],[555,626,418,280],[1200,676,160,160]]
@@ -117,7 +129,7 @@ let drag=null,hideTimer
 function hideSign(){clearTimeout(hideTimer);sign.hidden=true}
 function showSign(el,x,y){
  hideSign()
- sign.textContent=names[el.dataset.kind]
+ feedback.tap(+el.dataset.kind);sign.textContent=names[el.dataset.kind]
  sign.hidden=false
  const w=sign.offsetWidth,h=sign.offsetHeight
  const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))
@@ -143,7 +155,7 @@ function moveFood(e){
  if(!drag||e.pointerId!==drag.id)return
  const d=drag,dx=e.clientX-d.startX,dy=e.clientY-d.startY
  if(!d.moved&&Math.hypot(dx,dy)<6)return
- d.moved=true
+ feedback.drag(dy);d.moved=true
  d.x=d.baseX+dx;d.y=d.baseY+dy
  d.el.classList.add('held')
  d.el.style.translate=d.x+'px '+d.y+'px'
@@ -156,12 +168,17 @@ function releaseFood(e){
  if(!moved&&e?.type==='pointerup')showSign(el,e.clientX,e.clientY)
  el.style.translate='none'
  if(reduce.matches||!e||Math.hypot(x,y)<1){el.classList.remove('held');return}
+ if(moved)feedback.rush(false)
  const bounce=Math.min(.075,16/Math.hypot(x,y))
  const frames=[1,-bounce,bounce*.4,-bounce*.13,0].map((n,i)=>({
   translate:x*n+'px '+y*n+'px',offset:[0,.54,.76,.9,1][i],
   easing:i?'ease-in-out':'cubic-bezier(.23,.62,.44,1)'
  }))
  const back=el.animate(frames,{duration:610})
+ if(moved&&e.type==='pointerup'){
+  const hit=setTimeout(()=>{if(back.playState!=='idle')feedback.land(+el.dataset.kind,true)},285)
+  back.oncancel=()=>clearTimeout(hit)
+ }
  back.onfinish=()=>el.classList.remove('held')
 }
 for(const el of pieces){
@@ -208,6 +225,7 @@ function paint(p){
   if(el.lastT===t)return
   if(el.lastT===1&&t<1&&drag?.el===el)releaseFood()
   el.firstElementChild.disabled=t<1
+  if(!reduce.matches&&el.lastT<.68&&t>=.68)feedback.land(+el.dataset.kind)
   el.lastT=t
   const u=clamp(t/.68),v=clamp((t-.68)/.32),bounce=Math.sin(v*3*Math.PI)*(1-v)**2
   el.style.opacity=ease(t/.21)
@@ -268,7 +286,7 @@ pause.onclick=()=>{stop();go.focus({preventScroll:true})}
 go.onclick=()=>{
  if(reduce.matches)return dialog.showModal()
  if(playing){
-  const next=stops.find(s=>s>(seek?.to??current)+.002)??1
+  feedback.rush(false);const next=stops.find(s=>s>(seek?.to??current)+.002)??1
   seek={from:current,to:next,ms:0,duration:Math.min(950,320+3000*(next-current))}
  }else{
   if(current>=.99995){current=0;scrollTo(0,0)}
