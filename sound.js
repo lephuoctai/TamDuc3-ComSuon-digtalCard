@@ -54,8 +54,8 @@ const feedback=(()=>{
  function sync(){
   toggle.classList.toggle('silent',!music.checked&&!fx.checked)
   if(!ctx)return
-  band.gain.setTargetAtTime(music.checked ? .32 : 0,ctx.currentTime,.02)
-  effects.gain.setTargetAtTime(fx.checked ? .65 : 0,ctx.currentTime,.012)
+  band.gain.setTargetAtTime(music.checked ? .90 : 0,ctx.currentTime,.02)
+  effects.gain.setTargetAtTime(fx.checked ? 1.50 : 0,ctx.currentTime,.012)
   clearInterval(timer)
   if(started&&music.checked&&!document.hidden){schedule();timer=setInterval(schedule,55)}
  }
@@ -142,4 +142,3 @@ const feedback=(()=>{
  sync()
  return {tap,land,drag,rush}
 })()
-
