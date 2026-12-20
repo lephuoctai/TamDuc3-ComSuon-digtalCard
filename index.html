@@ -88,6 +88,28 @@ footer #more{position:absolute;left:50%;margin-left:19px;translate:-50% 0;bottom
 #replay{position:static;width:auto;margin:14px auto -15px;display:block;font-size:15px;font-weight:bold;text-decoration:underline;text-underline-offset:4px}
 @media(max-height:700px){#more svg{width:69px;left:-32px}#more{padding-left:43px}}
 @media(prefers-reduced-motion:reduce){#replay{display:none}}
+#welcomeAudio{position:absolute;z-index:6;pointer-events:none;bottom:calc(2.4% + 72px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:11px;padding:8px 18px 8px 9px;border-radius:35px;background:#193d2e;color:#fff3d2;border:1px solid #eec379;box-shadow:0 5px 12px #32130355;text-align:left;font:bold clamp(14px,1.9svh,17px)/1.32 Arial;white-space:nowrap}
+#welcomeAudio[hidden]{display:none}
+#welcomeAudio svg{width:44px;height:44px;padding:6px;border-radius:50%;background:#ffda75;color:#21422b}
+#welcomeAudio .cross{opacity:0}
+#welcomeAudio.dismiss{opacity:0;transition:opacity .18s}
+#go:is([data-mode=start],[data-mode=resume]){background:none;box-shadow:none;padding:0}
+#go .inviteFace{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:50px;background:#fff1ce;box-shadow:0 4px #63240c88;font-size:14px;padding:0 22px;min-width:158px;min-height:44px}
+#go .playMark{width:21px;height:21px;fill:currentColor}
+@media(max-height:600px){#welcomeAudio{bottom:calc(2.4% + 60px);padding:5px 14px 5px 6px}#welcomeAudio svg{width:38px;height:38px}}
+@media(max-height:500px){#welcomeAudio{top:4px;bottom:auto;font-size:12px;gap:5px}#welcomeAudio svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:no-preference){
+ #go:is([data-mode=start],[data-mode=resume]):enabled .inviteFace{animation:invite 1.75s ease-in-out infinite}
+ #welcomeAudio{animation:arrive .55s ease-out both}
+ #welcomeAudio svg{animation:speakerPop .68s .65s ease-in-out both}
+ #welcomeAudio .cross{animation:unmute .18s .65s both}
+ #welcomeAudio .wave{animation:swell .28s var(--delay) ease-out both;transform-origin:14px 16px}
+}
+@keyframes invite{0%,100%{transform:scale(1);box-shadow:0 4px #63240c88,0 0 0 0 #ffd66b00}50%{transform:scale(1.075);box-shadow:0 4px #63240c88,0 0 0 6px #ffd66b42}}
+@keyframes arrive{0%{transform:translateY(18px) scale(.88)}65%{transform:translateY(-4px) scale(1.025)}100%{transform:none}}
+@keyframes speakerPop{0%,100%{transform:none}25%{transform:scale(.86) rotate(-10deg)}54%{transform:scale(1.17) rotate(7deg)}77%{transform:scale(.97) rotate(-3deg)}}
+@keyframes unmute{from{opacity:1}to{opacity:0}}
+@keyframes swell{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 </style>
 <main><section><div class="wall"></div>
 <div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
@@ -113,7 +135,17 @@ footer #more{position:absolute;left:50%;margin-left:19px;translate:-50% 0;bottom
 <g transform="translate(822 849) rotate(10)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="9" fill="#863e1e"/></g>
 </svg></div>
 <div id="tag"><b>30.000 VNĐ</b><br><i>*Chả từ trứng ăn chay được</i></div>
-<div id="foodName" role="status" hidden></div><footer><span id="hint" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
+<div id="foodName" role="status" hidden></div><div id="welcomeAudio" role="status">
+ <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none">
+  <path fill="currentColor" stroke-linejoin="round" d="M3 12H8L14 6V26L8 20H3Z"/>
+  <path class="cross" d="M20 12L28 20M28 12L20 20"/>
+  <path class="wave" style="--delay:.78s" d="M18 12Q22 16 18 20"/>
+  <path class="wave" style="--delay:.92s" d="M22 9Q29 16 22 23"/>
+  <path class="wave" style="--delay:1.06s" d="M26 6Q35 16 26 26"/>
+ </svg>
+ <span>Hãy mở loa lớn để <br>cùng khám phá.</span>
+</div>
+<footer><span id="hint" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-haspopup="dialog">
 <svg aria-hidden="true" viewBox="312 106 646 670" fill="#fff" stroke="#402538" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <clipPath id="chefFace"><path d="M520 314Q497 312 493 275L486 238L494 218L495 195Q521 160 570 147Q595 142 639 160L661 181L718 208Q743 221 738 254L738 289Q721 334 682 345L671 360L662 359Q658 403 633 415Q592 448 549 405L537 380L536 356L521 338Z"/></clipPath>
@@ -319,7 +351,7 @@ function controls(p){
  if(more.disabled&&greeting)greeting.forEach(m=>m.cancel())
  if(go.dataset.mode===mode)return
  go.dataset.mode=mode
- go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
+ go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span class="inviteFace"><svg class="playMark" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg> Bấm để khám phá</span>',resume:'<span class="inviteFace"><span>▷</span> Tiếp tục</span>',skip:'Tua tới chặng sau <span>»</span>'}[mode]
 }
 function paint(p){
  const a=ease((p-.02)/.14),scene=ease((p-.10)/.082)

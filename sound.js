@@ -51,7 +51,40 @@ const feedback=(()=>{
    step=(step+1)%64
   }
  }
+ const welcome=document.querySelector('#welcomeAudio')
+ let cuePending=!!Audio,ready=false
+ function chime(){
+  if(!ready||!cuePending||ctx?.state!=='running'||!fx.checked||document.hidden)return
+  cuePending=false
+  const t=ctx.currentTime+.012
+  ;[72,76,79].forEach((n,i)=>note(effects,t+i*.14,hz(n),.32,.054+i*.023))
+ }
+ function dismiss(){
+  if(welcome.hidden||welcome.classList.contains('dismiss'))return
+  welcome.classList.add('dismiss')
+  setTimeout(()=>{welcome.hidden=true},200)
+ }
+ function welcomeGesture(e){
+  if(e.target.closest?.('#mix,#sound'))return
+  if(cuePending){ready=true;unlock();chime()}
+ }
+ addEventListener('pointerup',welcomeGesture,{passive:true,once:true})
+ addEventListener('keydown',welcomeGesture,{once:true})
+ addEventListener('click',e=>{
+  if(e.target.closest('#go,#info')){welcomeGesture(e);dismiss()}
+ },true)
+ addEventListener('scroll',()=>{if(scrollY>5)dismiss()},{passive:true})
+ if(scrollY>5||!Audio){welcome.hidden=true;cuePending=false}
+ else{
+  setTimeout(()=>{
+   if(!cuePending||document.hidden)return
+   ready=true;unlock();chime()
+  },780)
+  setTimeout(dismiss,4700)
+ }
+
  function sync(){
+  chime()
   toggle.classList.toggle('silent',!music.checked&&!fx.checked)
   if(!ctx)return
   band.gain.setTargetAtTime(music.checked ? .90 : 0,ctx.currentTime,.02)
@@ -64,7 +97,7 @@ const feedback=(()=>{
   if(!Audio||(!music.checked&&!fx.checked))return
   if(!ctx){
    try{ctx=new Audio()}catch{return}
-   band=ctx.createGain();effects=ctx.createGain()
+   ctx.addEventListener('statechange',chime);band=ctx.createGain();effects=ctx.createGain()
    band.gain.value=0;effects.gain.value=0
    band.connect(ctx.destination);effects.connect(ctx.destination)
    noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.45),ctx.sampleRate)
@@ -134,6 +167,7 @@ const feedback=(()=>{
   if(e.target.closest('#go,#info,#pause,dialog button')){unlock(e.target.closest('#go')!==null);tap(2)}
  },true)
  for(const input of [music,fx,buzz])input.onchange=()=>{
+  if(input===fx&&!fx.checked)cuePending=false
   if(input===buzz){if(buzz.checked)pulse(18);else navigator.vibrate?.(0)}
   else{unlock(input===music&&music.checked);sync();if(input===fx)tap()}
  }
