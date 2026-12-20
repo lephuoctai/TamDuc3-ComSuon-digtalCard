@@ -72,7 +72,9 @@ footer{gap:8px}
 #mix label{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:44px;cursor:pointer;font-size:15px;font-weight:bold}
 #mix input{accent-color:#34643b;width:21px;height:21px}
 #mix label:has(:disabled){opacity:.5}
-#go[hidden]{display:none}
+#more:disabled,#go:disabled,#pause:disabled{pointer-events:none}
+footer #more{position:absolute;left:50%;margin-left:19px;translate:-50% 0;bottom:0;white-space:nowrap}
+@media(max-height:700px){footer #more{margin-left:14px}}
 #more{position:relative;margin-left:38px;padding:0 19px 0 48px;border-radius:40px;color:#19402c;background:#ffdb78;box-shadow:0 4px #893b16,0 6px 13px #42150066;font:bold 15px Arial}
 #more span{font:24px/1 Arial;vertical-align:-2px;margin-left:6px}
 #more svg{position:absolute;left:-45px;bottom:-3px;width:clamp(75px,10svh,94px);overflow:visible;filter:drop-shadow(0 3px 2px #48261e55)}
@@ -121,22 +123,22 @@ footer{gap:8px}
   <path d="M432 669L423 565Q422 494 546 448L649 424Q769 453 789 558L744 662Q620 789 432 669Z"/>
   <path fill="#dee4f1" stroke="none" d="M459 571L529 697L466 678ZM697 514L743 622L710 682L675 702Z"/>
   <path d="M553 375L553 456L569 487L650 435L650 361Z" fill="#ffdfbf"/>
-  <path d="M550 421Q519 440 554 490L665 438L650 406L569 474Z" fill="#465e7d"/>
-  <path d="M552 489L654 489L624 714" fill="none"/>
+  <path d="M550 421Q519 440 554 489L665 438L650 406L569 474Z" fill="#465e7d"/>
+  <path d="M558 489H654L636 623" fill="none"/>
   <g fill="#334962" stroke="none"><circle cx="522" cy="527" r="13"/><circle cx="620" cy="527" r="13"/><circle cx="520" cy="593" r="13"/><circle cx="611" cy="593" r="13"/></g>
-  <path d="M468 501Q390 522 376 641Q368 697 448 708L556 710L557 634L461 621L480 557"/>
-  <path d="M550 639Q615 607 656 645L642 696L546 705Z" fill="#ffdfbf"/>
-  <path d="M505 621L565 627L557 715L498 714Z" fill="#f9f8fc"/>
+  <path d="M461 501Q390 522 376 641Q368 697 448 708L507 710L514 626L461 621L480 557"/>
+  <path d="M549 639Q612 611 654 645L640 692L540 696Z" fill="#ffdfbf"/>
+  <path d="M505 625L554 630L547 704L499 704Z" fill="#f9f8fc"/>
   <g id="chefNeck"><image x="54" y="66" width="842" height="800" clip-path="url(#chefFace)" id="chefPortrait"/></g>
   <g id="chefShoulder">
-   <path d="M703 463Q780 466 814 632Q832 708 757 713Q698 710 684 563" />
+   <path d="M708 448Q783 479 804 632Q814 689 757 704Q698 700 684 563" />
    <g id="chefElbow">
-    <path d="M700 660Q702 711 757 714Q810 716 867 552L783 507L709 627" />
-    <g id="chefWrist" fill="#ffdfbf">
-     <path d="M797 563L780 523Q753 493 764 454L792 407L797 350Q829 331 841 387L839 429L903 443Q934 451 914 483Q925 507 905 520Q912 544 892 552Q882 580 852 578L841 595Z"/>
-     <path d="M914 483L870 474M905 520L863 511M892 552L855 544" fill="none" stroke-width="8"/>
+    <path d="M695 641Q702 711 757 714Q810 716 867 552L783 507L695 641" />
+    <g id="chefWrist" fill="#ffdfbf"><g id="likeHand">
+     <path d="M785 534L780 523Q753 493 764 454L792 407L797 350Q829 331 841 387L839 429L903 443Q934 451 914 483Q925 507 905 520Q912 544 892 552Q882 580 852 578L836 565Z"/>
+     <path d="M914 483L870 474M905 520L863 511M892 552L855 544" fill="none" stroke-width="8"/></g>
     </g>
-    <path d="M774 503L870 558L848 607L745 552Z" fill="#465e7d"/>
+    <path d="M778 500L888 560L856 611L744 552Z" fill="#465e7d"/>
     <circle cx="787" cy="542" r="9" stroke="none"/>
    </g>
   </g>
@@ -252,6 +254,12 @@ let current=0,frame=0,last=0,playing=false,seek=null
 const pause=$('#pause')
 const more=$('#more')
 $('#chefPortrait').setAttribute('href',$('#intro img').src)
+// SVG coordinates scale with the mascot. Keep the hand offset at two CSS pixels.
+function alignGlove(){
+ const width=more.querySelector('svg').getBoundingClientRect().width
+ if(width)$('#likeHand').setAttribute('transform','translate('+(2*646/width)+' 0)')
+}
+addEventListener('resize',alignGlove)
 const joints=[
  // Joint, delay, angles for anticipation, lift, recoil and settle.
  ['Spine',0,-5,6,-2,1],
@@ -262,7 +270,7 @@ const joints=[
 ]
 let greeting
 more.onclick=async()=>{
- if(greeting)return
+ if(greeting||more.disabled)return
  hideSign()
  if(!reduce.matches){
   feedback.tap(4)
@@ -278,7 +286,7 @@ more.onclick=async()=>{
   await Promise.allSettled(moves.map(m=>m.finished))
   greeting=null
  }
- if(!more.hidden&&!dialog.open)dialog.showModal()
+ if(!more.disabled&&!dialog.open)dialog.showModal()
 }
 $('#replay').onclick=()=>{
  dialog.close()
@@ -291,15 +299,27 @@ $('#replay').onclick=()=>{
 }
 function controls(p){
  const end=p>=.99995
+ const rise=reduce.matches?1:ease((p-.94)/.06)
+ const covered=rise>=.78
+ const fade=covered?0:1-.75*ease((rise-.48)/.30)
  const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
  $("#hint").hidden=!end
+ if(more.hidden&&rise>0){
+  more.hidden=false
+  alignGlove()
+ }
+ more.hidden=rise===0
+ more.disabled=!covered
+ more.style.transform='translateY('+(1-rise)*110+'px)'
+ more.style.opacity=ease((rise-.37)/.53)
+ go.disabled=pause.disabled=covered
+ go.style.opacity=pause.style.opacity=fade
  pause.hidden=!playing
- more.hidden=!end
- go.hidden=end
- if(!end&&greeting)greeting.forEach(m=>m.cancel())
+
+ if(more.disabled&&greeting)greeting.forEach(m=>m.cancel())
  if(go.dataset.mode===mode)return
  go.dataset.mode=mode
- go.innerHTML={card:'Danh thiếp quán',end:'',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
+ go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span>↓</span> Cuộn để khám phá',resume:'<span>▷</span> Tiếp tục',skip:'Tua tới chặng sau <span>»</span>'}[mode]
 }
 function paint(p){
  const a=ease((p-.02)/.14),scene=ease((p-.10)/.082)
