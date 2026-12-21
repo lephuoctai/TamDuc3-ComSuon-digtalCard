@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#143e30">
+<title>Thực đơn · Tâm Đức 3</title>
+<link rel="stylesheet" href="catalog.css">
+</head>
+<body>
+<header>
+ <div class="bar">
+  <button id="back" aria-label="Quay lại"></button>
+  <div class="heading"><small>Tâm Đức 3</small><h1>Thực đơn</h1></div>
+  <button id="help" aria-label="Hướng dẫn" aria-haspopup="dialog" aria-controls="lessons">?</button>
+  <button id="audio" aria-label="Hiệu ứng âm thanh"></button>
+  <button id="search" aria-label="Tìm món"></button>
+ </div>
+ <div id="week" hidden role="group" aria-label="Chọn thứ"></div>
+</header>
+<main id="viewport" tabindex="0" aria-label="Bàn thực đơn. Kéo để di chuyển, chụm hai ngón để thu phóng.">
+ <div id="world"></div>
+
+</main>
+<dialog id="lessons" aria-labelledby="helpTitle">
+ <div><strong id="helpTitle">Thử thao tác</strong><button id="closeHelp" aria-label="Đóng hướng dẫn">×</button></div>
+ <button data-lesson="pan">Kéo bàn tự do</button>
+ <button data-lesson="food">Chạm để xem món</button>
+ <button data-lesson="tray">Chọn mâm</button>
+ <button data-lesson="zoom">Phóng to, thu nhỏ</button>
+ <button data-lesson="swipe">Vuốt tên để đổi món</button>
+ <button id="resetGuide">Đặt lại tiến độ</button>
+</dialog>
+<div id="coach" hidden>
+ <button id="replay" aria-label="Xem lại thao tác">↻</button>
+ <span role="status"></span>
+ <button id="dismiss" aria-label="Tạm ẩn hướng dẫn">×</button>
+</div>
+<div id="demo" hidden aria-hidden="true">
+
+ <i><svg viewBox="0 0 32 38"><path d="M9 22V5a3 3 0 0 1 6 0v11c0-4 6-4 6 0v1c0-3 5-3 5 1 2-2 5 0 5 3v5l-4 10H13L2 22c-2-4 2-6 7 0Z"/></svg></i>
+ <i></i>
+</div>
+<div id="focusCard" hidden>
+ <div class="itemInfo"><span id="detail"></span><button id="exitItem" aria-label="Trở lại mâm"></button></div>
+ <div id="rail" tabindex="0" role="group" aria-label="Vuốt ngang để chuyển món"><div id="track"></div></div>
+</div>
+<nav id="categories" aria-label="Nhóm món"><button id="home" aria-pressed="true">Tất cả</button></nav>
+<dialog id="finder" aria-label="Tìm món">
+ <div class="findHead"><input type="search" placeholder="Tìm món trong tuần" aria-label="Tên món" autocomplete="off"><button id="closeSearch" aria-label="Đóng tìm kiếm"></button></div>
+ <div id="matches"></div>
+</dialog>
+<script src="catalog-data.js"></script>
+<script src="catalog.js"></script>
+</body>
+</html>

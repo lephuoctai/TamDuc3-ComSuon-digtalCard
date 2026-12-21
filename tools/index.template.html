@@ -218,7 +218,7 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  </svg>
  <span>Hãy mở loa lớn để <br>cùng khám phá.</span></div>
 </div>
-<footer><span id="hint" aria-live="polite" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-controls="tableScene">
+<footer><span id="hint" aria-live="polite" hidden>Chạm xem tên · Kéo để chơi</span><button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="go"><span>↓</span> Cuộn để lên món</button><button id="more" hidden aria-label="Khám phá thêm">
 <svg aria-hidden="true" viewBox="312 106 646 670" fill="#fff" stroke="#402538" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <clipPath id="chefFace"><path d="M520 314Q497 312 493 275L486 238L494 218L495 195Q521 160 570 147Q595 142 639 160L661 181L718 208Q743 221 738 254L738 289Q721 334 682 345L671 360L662 359Q658 403 633 415Q592 448 549 405L537 380L536 356L521 338Z"/></clipPath>
@@ -251,18 +251,6 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
  <path id="chefRays" stroke="#ffdf72" stroke-width="19" d="M804 293L786 244M856 304L887 243M898 338L948 318"/>
 </svg>
 Khám phá thêm <span aria-hidden="true">›</span></button></footer><div id="bar"></div>
-<div id="tableScene" hidden role="region" aria-labelledby="tableTitle">
- <img id="wood" alt="" decoding="async" fetchpriority="low" src="ban.png">
- <div class="menuTitle"><small>✦　Tâm Đức 3　✦</small><h2 id="tableTitle">Thực đơn</h2></div>
- <div id="mat" aria-hidden="true"></div>
- <div id="meal" role="img" aria-label="Cơm sườn"></div>
- <div class="order">
-  <button id="previousMeal" aria-label="Món trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button id="serve" aria-live="polite"><span>Xem món</span><strong>Cơm sườn</strong><b>30.000 VNĐ</b></button>
-  <button id="nextMeal" aria-label="Món tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
- </div>
- <div id="swipeHand" hidden aria-hidden="true"></div>
-</div>
 <div id="carrier" hidden aria-hidden="true">
  <svg id="serverArm" viewBox="0 0 1536 1024" fill="#ffbf83" stroke-linejoin="round">
   <defs>
@@ -300,13 +288,6 @@ Khám phá thêm <span aria-hidden="true">›</span></button></footer><div id="b
 <div id="curtain" hidden></div>
 </section></main>
 <dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm Sườn - Bì - Chả <br> 30.000 VNĐ </p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a><button id="replay">↻ Xem lại món</button></dialog>
-<dialog id="kitchen" aria-labelledby="kitchenTitle" aria-describedby="kitchenText">
- <button aria-label="Đóng thông báo" autofocus>×</button>
- <div class="message">
-  <div class="chefSlot" aria-hidden="true"></div>
-  <p id="kitchenText"><strong id="kitchenTitle">Món đang nấu,</strong> liên hệ bếp để lên món sau.<br><em>Chúc quý khách có bữa ăn ngon miệng.</em></p>
- </div>
-</dialog>
 <script src="sound.js"></script><script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
@@ -466,37 +447,11 @@ function chefWave(options={}){
   moves.push($('#chefRays').animate([{transform:'scale(.1)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:370,delay:245,...options}))
   return moves
 }
-let greeting
-// A touch immediately after a captured drag can end without a compatibility click.
-let morePress,moreFallback
-more.onpointerdown=e=>{
- if(e.isPrimary&&e.pointerType==='touch')morePress={id:e.pointerId,x:e.clientX,y:e.clientY}
-}
-more.onpointercancel=()=>{morePress=null}
-more.onpointerup=e=>{
- const press=morePress
- morePress=null
- if(!press||press.id!==e.pointerId||Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)return
- clearTimeout(moreFallback)
- moreFallback=setTimeout(()=>{if(!more.disabled&&!dialog.open&&!greeting)more.click()},120)
-}
-more.onclick=async()=>{
- clearTimeout(moreFallback)
- if(greeting||more.disabled||dialog.open||table.locked())return
- table.prepare().catch(console.error)
- hideSign()
- if(!reduce.matches){
-  feedback.tap(4)
-  const moves=chefWave()
-  greeting=moves
-  await Promise.allSettled(moves.map(m=>m.finished))
-  greeting=null
- }
- if(!more.disabled&&!dialog.open)await table.open()
-}
+// Scroll and resize may fire before menu.js finishes initializing.
+let table=null
 $('#replay').onclick=()=>{
  dialog.close()
- if(table.locked())return
+ if(!table||table.locked())return
  stop()
  current=writtenY=0
  scrollTo(0,0)
@@ -524,7 +479,7 @@ function controls(p){
  go.style.opacity=pause.style.opacity=fade
  pause.hidden=!playing
 
- if(more.disabled&&greeting)greeting.forEach(m=>m.cancel())
+
  if(go.dataset.mode===mode)return
  go.dataset.mode=mode
  go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span class="inviteFace"><svg class="playMark" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg> Bấm để khám phá</span>',resume:'<span class="inviteFace"><span>▷</span> Tiếp tục</span>',skip:'Tua tới chặng sau <span>»</span>'}[mode]
@@ -565,7 +520,7 @@ let writtenY=0
 function tick(now){
  const dt=Math.max(0,Math.min(90,now-last));last=now
  frame=0
- if(table.locked())return
+ if(!table||table.locked())return
  if(reduce.matches){playing=false;seek=null;current=1}
  else if(playing){
   if(!document.hidden&&!dialog.open){
@@ -611,4 +566,4 @@ go.onclick=()=>{
  }
  controls(current);update()
 }
-</script><script src="bowl.js"></script><script src="menu.js"></script></html>
+</script><script src="menu.js"></script></html>

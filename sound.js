@@ -169,10 +169,23 @@ const feedback=(()=>{
   if(e.target.closest('#go,#info,#pause,dialog button')){unlock(e.target.closest('#go')!==null);tap(2)}
  },true)
  for(const input of [music,fx,buzz])input.onchange=()=>{
-  if(input===fx&&!fx.checked)cuePending=false
+  if(input===fx){
+   if(!fx.checked)cuePending=false
+   try{sessionStorage.setItem('td3-fx',fx.checked?'1':'0')}catch{}
+  }
   if(input===buzz){if(buzz.checked)pulse(18);else navigator.vibrate?.(0)}
   else{unlock(input===music&&music.checked);sync();if(input===fx)tap()}
  }
+ function restoreEffects(){
+  if(!Audio)return
+  try{
+   const saved=sessionStorage.getItem('td3-fx')
+   if(saved!==null)fx.checked=saved==='1'
+  }catch{}
+  sync()
+ }
+ restoreEffects()
+ addEventListener('pageshow',event=>{if(event.persisted)restoreEffects()})
  if(!Audio){music.checked=fx.checked=false;music.disabled=fx.disabled=true}
  if(typeof navigator.vibrate!=='function'){buzz.checked=false;buzz.disabled=true;buzz.parentElement.title='Thiết bị chưa hỗ trợ rung'}
  sync()

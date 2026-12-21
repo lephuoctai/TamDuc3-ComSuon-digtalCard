@@ -1,54 +1,69 @@
-"""Rebuild the standalone index.html with Python and Pillow 13.0.0."""
+"""Build the lightweight landing page and the independent offline menu. Python + Pillow."""
+from pathlib import Path
 from base64 import b64encode
 from io import BytesIO
-from pathlib import Path
+import json
 from PIL import Image
 
 src = Path(__file__).resolve().parents[1]
-out = src / 'index.html'
 
 
 def uri(mime, data):
     return f'data:{mime};base64,' + b64encode(data).decode('ascii')
 
 
-def encode(path):
-    with Image.open(path) as image:
+def encode(name, quality):
+    with Image.open(src / name) as image:
         stream = BytesIO()
-        image.save(stream, 'WEBP', quality=88, method=5)
+        image.save(stream, 'WEBP', quality=quality, method=5)
         with Image.open(stream) as result:
             assert result.size == image.size
             assert result.convert('RGBA').getchannel('A').tobytes() == image.convert('RGBA').getchannel('A').tobytes()
-        print(path.name, path.stat().st_size, stream.tell())
         return uri('image/webp', stream.getvalue())
 
 
-def build():
-    html = (src / 'tools' / 'index.template.html').read_text('utf8')
-    for name in ('sound.js', 'bowl.js', 'menu.js'):
-        script = (src / name).read_text('utf8')
-        html = html.replace(f'<script src="{name}"></script>', f'<script>{script}</script>')
-    css = (src / 'menu.css').read_text('utf8')
-    html = html.replace('<link rel="stylesheet" href="menu.css">', f'<style>{css}</style>')
-    for name in ('ban.png', 'mon.png', 'mi-cay.png', 'quan.png'):
-        assert html.count(name) == 1, name
-        html = html.replace(name, encode(src / name))
+def bundle(name, scripts, css):
+    html = (src / 'tools' / (name+'.template.html')).read_text('utf8')
+    for file in scripts:
+        script = (src / file).read_text('utf8')
+        tag = f'<script src="{file}"></script>'
+        assert html.count(tag) == 1
+        html = html.replace(tag, f'<script>{script}</script>')
+    style = (src / css).read_text('utf8')
+    html = html.replace(f'<link rel="stylesheet" href="{css}">', f'<style>{style}</style>')
     html = html.replace('tay.ttf', uri('font/ttf', (src / 'tay.ttf').read_bytes()))
-    # Reuse the intro logo for the dialog and favicon.
-    assert html.count('logo.svg') == 3
-    html = html.replace('rel="icon" href="logo.svg"', 'rel="icon"')
-    html = html.replace('src="logo.svg"', 'src="' + uri('image/svg+xml', (src / 'logo.svg').read_bytes()) + '"', 1)
-    html = html.replace('src="logo.svg"', 'data-dialog-logo')
-    html = html.replace('</html>', """<script>
+    license_text = (src/'OFL.txt').read_text('utf8')
+    notice = ''.join(line.rstrip(' \t') + '\n' for line in license_text.splitlines())
+    return html.replace('</html>', '<!-- ' + notice + ' --></html>')
+
+
+def save(name, html):
+    path = src / name
+    assert 'script src=' not in html and 'rel="stylesheet"' not in html
+    path.write_bytes(html.encode('utf8'))
+    print(name, path.stat().st_size)
+
+
+def build():
+    home = bundle('index', ['sound.js','menu.js'], 'menu.css')
+    home = home.replace('quan.png',encode('quan.png',78)).replace('mon.png',encode('mon.png',88))
+    assert home.count('logo.svg') == 3
+    home = home.replace('rel="icon" href="logo.svg"', 'rel="icon"')
+    home = home.replace('src="logo.svg"', 'src="' + uri('image/webp', (src / 'tools/logo.webp').read_bytes()) + '"', 1)
+    home = home.replace('src="logo.svg"', 'data-dialog-logo')
+    home = home.replace('</html>', """<script>
 document.querySelector('link[rel=icon]').href =
   document.querySelector('[data-dialog-logo]').src = document.querySelector('#intro img').src
 </script></html>""")
-    assert 'logo.svg' not in html and 'script src=' not in html and 'href="menu.css"' not in html
-    license_text = (src / 'OFL.txt').read_text('utf8')
-    html = html.replace('</html>', '<!-- ' + license_text + ' --></html>')
-    out.write_bytes(html.encode('utf8'))
-    print(out.name, out.stat().st_size)
+    assert 'menuItems' not in home and 'ban.png' not in home
+    menu = bundle('menu', ['catalog-data.js','catalog.js'], 'catalog.css')
+    photos = {p.stem:uri('image/webp',p.read_bytes()) for p in sorted((src/'pictures').glob('*.webp'))}
+    assert 'missing' in photos and '/* PICTURES */' in menu
+    menu = menu.replace('/* PICTURES */','const pictures='+json.dumps(photos)+';')
+    menu = menu.replace('ban.png',encode('ban.png',74))
+    save('menu.html',menu)
+    save('index.html',home)
 
 
-if __name__ == '__main__':
+if __name__=='__main__':
     build()

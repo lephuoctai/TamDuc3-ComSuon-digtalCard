@@ -1,1 +1,6 @@
 /index.html text eol=lf
+/menu.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+/tools/*.* text=auto eol=lf
+*.webp binary
