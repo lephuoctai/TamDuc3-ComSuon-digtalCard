@@ -4,14 +4,14 @@ html{background:#143e30}
 #curtain{touch-action:none}
 :where(button,a){-webkit-tap-highlight-color:transparent}
 :is(button,a,input):focus-visible{outline:3px solid #ffbf43;outline-offset:-3px;box-shadow:0 0 0 2px #143e30}
-:is(button:enabled,a):not(.food,.piece,.slot):active{filter:brightness(.86)}
+:is(button:enabled,a):not(.food,.piece):active{filter:brightness(.86)}
 @media(hover:hover) and (pointer:fine){
- :is(button:enabled,a):not(.food,.piece,.slot):hover:not(:active){filter:brightness(1.1)}
+ :is(button:enabled,a):not(.food,.piece):hover:not(:active){filter:brightness(1.1)}
 }
 @media(prefers-reduced-motion:no-preference){
  body::after{content:"";animation:revealPage .28s ease-out forwards}
  @keyframes revealPage{to{opacity:0;visibility:hidden}}
- :is(button:enabled,a):not(.food,.piece,.slot):active{scale:.96}
+ :is(button:enabled,a):not(.food,.piece):active{scale:.96}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important}

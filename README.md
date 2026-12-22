@@ -1,6 +1,12 @@
-# Quán Chay Tâm Đức 3 · v1.1.3
+# Quán Chay Tâm Đức 3 · v1.1.4
 
-Mở `index.html` trong trình duyệt. Giữ `menu.html` cùng thư mục. Khi chia sẻ qua đường dẫn, đưa cả hai tệp lên cùng một thư mục web. Ảnh, phông chữ và mã chạy đã được nhúng. Liên kết Google Maps chỉ cần mạng khi khách chọn tìm đường.
+Mở `index.html` trong trình duyệt. Đặt `index.html`, `menu.html` và thư mục `detail/` cạnh nhau khi giải nén hoặc đưa lên web. Hai trang nhúng phông chữ, mã chạy, ảnh nền và ảnh nhỏ. Thư mục `detail/` chứa 58 WebP 352 × 352 lấy từ tranh gốc. Thiếu ảnh lớn thì trang vẫn dùng ảnh nhỏ. Liên kết Google Maps chỉ cần mạng khi khách chọn tìm đường.
+
+## Tải ảnh theo mâm
+
+Bàn hiện trước với một ảnh mặc định. Sau đó trang thay tối đa 4 ảnh khác nhau mỗi khung hình, ưu tiên mâm đang mở. Ảnh 112 × 112 được nhúng trong HTML nên chỉ trì hoãn giải mã và hiển thị. Chọn món sẽ yêu cầu ảnh chi tiết ngay. Khi kéo hoặc zoom, sau 200 ms dừng thao tác, trang chọn tối đa 6 ô gần tâm có kích thước hiển thị cần ảnh lớn. Tối đa 2 ảnh chi tiết được giải mã đồng thời. Trình duyệt tự quản lý bộ nhớ đệm.
+
+Chạy `node tools/check-photos.cjs` để kiểm tra trạng thái ban đầu, thay ảnh, thu phóng và lỗi giải mã. Giữ `pictures/` làm nguồn dựng ảnh nhỏ, không cần đưa thư mục này lên web.
 
 ## Giao diện chung
 
@@ -10,7 +16,7 @@ Trang đầu có tiêu đề “Nhà hàng chay: Tâm Đức 3”. Nút mũi tê
 
 - Trang cơm sườn và trang thực đơn tách riêng. Khám phá thêm chờ hoạt ảnh hoàn tất, có chế độ giảm chuyển động và xử lý khi không thể giải mã ảnh.
 - Bản đồ gồm 65 mục, 5 nhóm, 14 mâm con. Tìm kiếm không dấu và lịch bán theo giờ Việt Nam. 59 mục có hình, 6 mục dùng ảnh chung.
-- Điều hướng Tất cả ↔ Mâm ↔ Món. Từ Tất cả, nút nhà mở lại trang cơm sườn. Vuốt hàng tên và dừng 500 ms để đổi món. Kéo bản đồ trong thời gian chờ sẽ hủy đổi món.
+- Điều hướng Tất cả ↔ Mâm ↔ Món. Từ Tất cả, nút nhà mở lại trang cơm sườn. Chạm món trong mâm để mở ảnh lớn, lịch bán, tên, giá và mô tả. Nút quay lại hoặc Escape đưa bạn về đúng mâm và mức zoom. Trên màn hình ngang, ảnh và mô tả đặt cạnh nhau. Mô tả nằm trong menuDescriptions tại catalog-data.js.
 - Hướng dẫn chọn mâm rồi thu phóng. Nút ? mở hướng dẫn tự chọn hoặc đặt lại tiến độ. Tiến độ tự động lưu khi trình duyệt cho phép.
 
 ## Dựng và kiểm tra

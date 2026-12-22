@@ -22,13 +22,28 @@
  <div id="world"></div>
 
 </main>
+<div id="dishPaper" hidden></div>
+<article id="dishView" hidden tabindex="-1" aria-labelledby="dishName" aria-describedby="dishDescription">
+ <div class="dishLayout">
+  <div class="dishArt">
+   <div class="dishHalo"></div>
+   <img id="dishPhoto" alt="" draggable="false">
+  </div>
+  <div id="dishCopy">
+   <div id="dishSchedule"></div>
+   <h2 id="dishName"></h2>
+   <div id="dishPrice"></div>
+   <p id="dishDescription"></p>
+   <small id="dishNote" hidden></small>
+  </div>
+ </div>
+</article>
 <dialog id="lessons" aria-labelledby="helpTitle">
  <div><strong id="helpTitle">Thử thao tác</strong><button id="closeHelp" aria-label="Đóng hướng dẫn">×</button></div>
  <button data-lesson="pan">Kéo bàn tự do</button>
  <button data-lesson="food">Chạm để xem món</button>
  <button data-lesson="tray">Chọn mâm</button>
  <button data-lesson="zoom">Phóng to, thu nhỏ</button>
- <button data-lesson="swipe">Vuốt tên để đổi món</button>
  <button id="resetGuide">Đặt lại tiến độ</button>
 </dialog>
 <div id="coach" hidden>
@@ -40,10 +55,6 @@
 
  <i><svg viewBox="0 0 32 38"><path d="M9 22V5a3 3 0 0 1 6 0v11c0-4 6-4 6 0v1c0-3 5-3 5 1 2-2 5 0 5 3v5l-4 10H13L2 22c-2-4 2-6 7 0Z"/></svg></i>
  <i></i>
-</div>
-<div id="focusCard" hidden>
- <div class="itemInfo"><span id="detail"></span><button id="exitItem" aria-label="Trở lại mâm"></button></div>
- <div id="rail" tabindex="0" role="group" aria-label="Vuốt ngang để chuyển món"><div id="track"></div></div>
 </div>
 <nav id="categories" aria-label="Nhóm món"><button id="home" aria-pressed="true">Tất cả</button></nav>
 <dialog id="finder" aria-label="Tìm món">

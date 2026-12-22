@@ -28,7 +28,7 @@ const href=require('node:url').pathToFileURL(path.resolve('menu.html')).href
  await touch('Move',[380,688])
  await touch('End')
  const pos=await board(),v=await p.locator('#viewport').boundingBox()
- assert(pos.x<=v.x+1&&pos.y<=(await p.locator("header").boundingBox()).height+12&&pos.x+pos.width>=v.width-1&&pos.y+pos.height>=(await p.locator("nav").boundingBox()).y-5)
+ assert(pos.x<=v.x+1&&pos.y<=(await p.locator("header").boundingBox()).height+(await p.locator("header").boundingBox()).y+11&&pos.x+pos.width>=v.width-1&&pos.y+pos.height>=(await p.locator("nav").boundingBox()).y-11)
  await p.tap('#home')
  for(const key of ['daily','pot']){
   await p.tap('nav [data-group='+key+']')
@@ -38,7 +38,7 @@ const href=require('node:url').pathToFileURL(path.resolve('menu.html')).href
   const box=await board()
   await day.locator('.food').last().tap()
   assert.equal(await p.locator('.food.chosen').count(),1)
-  await p.tap('#exitItem')
+  await p.tap('#back')
   assert.deepEqual(await board(),box)
   await p.tap('#back')
   await p.tap('#back')

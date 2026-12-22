@@ -22,6 +22,16 @@ def encode(name, quality):
         return uri('image/webp', stream.getvalue())
 
 
+def thumbnail(path):
+    if path.stem == 'missing':
+        return uri('image/webp', path.read_bytes())
+    with Image.open(path) as image:
+        image.thumbnail((112, 112), Image.Resampling.LANCZOS)
+        stream = BytesIO()
+        image.save(stream, 'WEBP', quality=80, method=5)
+        return uri('image/webp', stream.getvalue())
+
+
 def branding(page):
     # Fit the original artwork inside a square without stretching the logo.
     with Image.open(src / 'tools/logo.webp') as original:
@@ -73,7 +83,7 @@ document.querySelector('[data-dialog-logo]').src = document.querySelector('#intr
 </script></html>""")
     assert 'menuItems' not in home and 'ban.png' not in home
     menu = bundle('menu', ['catalog-data.js','catalog.js'], 'catalog.css')
-    photos = {p.stem:uri('image/webp',p.read_bytes()) for p in sorted((src/'pictures').glob('*.webp'))}
+    photos = {p.stem:thumbnail(p) for p in sorted((src/'pictures').glob('*.webp'))}
     assert 'missing' in photos and '/* PICTURES */' in menu
     menu = menu.replace('/* PICTURES */','const pictures='+json.dumps(photos)+';')
     menu = menu.replace('ban.png',encode('ban.png',74))

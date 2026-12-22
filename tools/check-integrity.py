@@ -67,8 +67,14 @@ def check_catalog(menu):
     photos, _ = json.JSONDecoder().raw_decode(menu.split('const pictures=', 1)[1])
     wanted = {str(row[3]) for row in items if row[3] is not None} | {'missing'}
     require(set(photos) == wanted, f'Unmatched picture IDs: {wanted ^ set(photos)}')
-    require('pictures[m.pic]||pictures.missing' in menu and 'img.src=pictures.missing' in menu,
-            'Check missing-picture and image-error handling')
+    ids = wanted - {'missing'}
+    require({p.stem for p in (ROOT/'detail').glob('*.webp')} == ids, 'Detail IDs differ')
+    for key in ids:
+        with Image.open(ROOT/'detail'/f'{key}.webp') as image:
+            require(image.size == (352,352) and image.format == 'WEBP', f'Detail {key}')
+            image.load()
+        with Image.open(io.BytesIO(base64.b64decode(photos[key].split(',')[1]))) as thumb:
+            require(thumb.size == (112,112), f'Thumbnail {key}')
     print(f'{len(items)} items, {len(items)-len(absent)} illustrated, {len(photos)-1} unique picture IDs')
     print('Shared fallback:', ', '.join(sorted(absent)))
 

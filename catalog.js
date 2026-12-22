@@ -2,7 +2,7 @@
  /* PICTURES */
  const $=s=>document.querySelector(s)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const view=$('#viewport'),world=$('#world'),week=$('#week'),nav=$('nav'),card=$('#focusCard'),finder=$('#finder')
+ const view=$('#viewport'),world=$('#world'),week=$('#week'),nav=$('nav'),finder=$('#finder')
  const today=()=>2+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date()))
  const weekday=n=>n===8?'Chủ nhật':'Thứ '+n
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
@@ -31,7 +31,7 @@
  backButton(true)
  $('#search').innerHTML=icon('search')
  $('#home').insertAdjacentHTML('afterbegin',icon('home'))
- $('#exitItem').innerHTML=$('#closeSearch').innerHTML=icon('close')
+ $('#closeSearch').innerHTML=icon('close')
  let audio,sound=true
  try{sound=sessionStorage.getItem('td3-fx')!=='0'}catch{}
  function soundIcon(){
@@ -65,12 +65,102 @@
   parent.append(el)
   return el
  }
- function photo(m){
+ function photo(id){
   const img=new Image()
   img.decoding='async';img.draggable=false;img.alt=''
   img.onerror=()=>{img.onerror=null;img.src=pictures.missing}
-  img.src=pictures[m.pic]||pictures.missing
+  img.src=pictures[id]||pictures.missing
   return img
+ }
+ // Show the board first. Each batch covers at most four distinct pictures.
+ const pending=new Map(),ready=new Set()
+ function loadBatch(){
+  // Keep the active tray moving; defer off-screen work until the camera rests.
+  if((animation||touches.size)&&!pending.has(activeTray)){
+   setTimeout(()=>requestAnimationFrame(loadBatch),100)
+   return
+  }
+  const tray=pending.has(activeTray)?activeTray:pending.keys().next().value
+  if(!tray)return
+  const ids=pending.get(tray)
+  for(const id of ids.splice(0,4)){
+   if(ready.has(id))continue
+   ready.add(id)
+   for(const btn of byPicture.get(id)){
+    if(!detailed.has(btn))btn.firstElementChild.src=pictures[id]
+   }
+  }
+  if(!ids.length)pending.delete(tray)
+  if(pending.size)requestAnimationFrame(loadBatch)
+ }
+ const byPicture=new Map()
+ function startPhotos(){
+  for(const tray of trays.values()){
+   const ids=new Set()
+   for(const btn of tray.querySelectorAll('.food')){
+    const id=btn.item.pic
+    if(id==null)continue
+    ids.add(id)
+    if(!byPicture.has(id))byPicture.set(id,[])
+    byPicture.get(id).push(btn)
+   }
+   pending.set(tray,[...ids])
+  }
+  requestAnimationFrame(()=>setTimeout(()=>requestAnimationFrame(loadBatch),100))
+ }
+
+ // Decode off-screen and only replace a thumbnail if its dish is still wanted.
+ const detailed=new Set(),failed=new Set(),loading=new Map()
+ let wanted=[],detailTimer
+ function pumpDetails(){
+  for(const btn of wanted){
+   if(loading.size>=2)break
+   const id=btn.item.pic
+   if(detailed.has(btn)||failed.has(id)||loading.has(id))continue
+   const img=new Image()
+   img.alt='';img.draggable=false;img.decoding='async'
+   loading.set(id,img)
+   img.src='detail/'+id+'.webp'
+   img.decode().then(()=>{
+    for(const target of wanted){
+     if(target.item.pic!==id||detailed.has(target))continue
+     target.firstElementChild.replaceWith(target===btn?img:img.cloneNode())
+     detailed.add(target)
+     if(target===chosen)dishPhoto.src=img.src
+    }
+   }).catch(()=>failed.add(id)).finally(()=>{
+    loading.delete(id)
+    pumpDetails()
+   })
+  }
+ }
+ function refreshDetails(){
+  const candidates=[]
+  if(chosen&&chosen.item.pic!=null)candidates.push({btn:chosen,distance:-1})
+  if(!chosen&&camera.z>minimum()*1.04){
+   for(const tray of trays.values()){
+    const box=tray.getBoundingClientRect()
+    if(box.right<=0||box.left>=viewportWidth||box.bottom<=topEdge||box.top>=topEdge+space)continue
+    for(const btn of tray.querySelectorAll('.food')){
+     if(btn.item.pic==null||failed.has(btn.item.pic))continue
+     const r=btn.firstElementChild.getBoundingClientRect()
+     if(r.right<=0||r.left>=viewportWidth||r.bottom<=topEdge||r.top>=topEdge+space)continue
+     if(Math.min(r.width,r.height)*devicePixelRatio<=112)continue
+     const distance=Math.hypot(r.x+r.width/2-viewportWidth/2,r.y+r.height/2-topEdge-space/2)
+     candidates.push({btn,distance})
+    }
+   }
+  }
+  // While reading, only the selected dish needs a full-size image.
+  candidates.sort((a,b)=>a.distance-b.distance)
+  const limit=chosen?1:6
+  wanted=candidates.slice(0,limit).map(c=>c.btn)
+  for(const btn of detailed){
+   if(wanted.includes(btn))continue
+   btn.firstElementChild.replaceWith(photo(btn.item.pic))
+   detailed.delete(btn)
+  }
+  pumpDetails()
  }
  // World-space rectangles never move when the camera changes.
  const layout={every:[54,54,464,1030,2],extra:[548,54,464,1030,2],cold:[1042,54,464,1030,2],daily:[54,1132,703,1594],pot:[803,1132,703,1594]}
@@ -82,10 +172,10 @@
   for(const item of items){
    const btn=make('button','food',grid)
    btn.item=item
-   btn.append(photo(item))
+   btn.append(photo())
    make('span','',btn,item.name)
    make('b','',btn,cost(item))
-   btn.setAttribute('aria-label',item.name+', '+cost(item))
+   btn.setAttribute('aria-label',[item.name,cost(item),item.note].filter(Boolean).join(', '))
    btn.tabIndex=-1
    if(!targets.has(item))targets.set(item,[])
    targets.get(item).push(btn)
@@ -140,16 +230,17 @@
  let activeTray=null,activeDay=null,chosen=null,current=world
  let camera={x:0,y:0,z:1},animation=0,panFrame=0
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
- let topEdge,space,viewportWidth,boardWidth,boardHeight,found=null
+ let topEdge,space,usableWidth,viewportWidth,boardWidth,boardHeight,found=null
  function measure(){
   viewportWidth=view.clientWidth
+  usableWidth=Math.min(viewportWidth-24,nav.getBoundingClientRect().width)
   boardWidth=world.offsetWidth
   boardHeight=world.offsetHeight
-  topEdge=$('header').getBoundingClientRect().bottom+4
-  space=Math.max(1,(card.hidden?nav:card).getBoundingClientRect().top-4-topEdge)
+  topEdge=$('header').getBoundingClientRect().bottom+10
+  space=Math.max(1,nav.getBoundingClientRect().top-10-topEdge)
  }
  measure()
- const minimum=()=>Math.min(viewportWidth/boardWidth,space/boardHeight)
+ const minimum=()=>Math.min(usableWidth/boardWidth,space/boardHeight)
  function bounds(next){
   const z=clamp(next.z,minimum(),5)
   const limit=(v,d)=>d>=0?d/2:clamp(v,d,0)
@@ -160,17 +251,20 @@
   const {x,y,z}=camera
   world.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
   // Only the outlined dish needs a constant-width stroke during zoom.
-  const marked=chosen||found
+  const marked=found
   if(marked)marked.style.setProperty('--scale',z)
   world.classList.toggle('far',z<.34&&!chosen&&!activeDay)
   world.classList.toggle('mid',z<.83&&!chosen&&!activeDay)
   world.classList.toggle('distant',z<.75)
+  clearTimeout(detailTimer)
+  detailTimer=setTimeout(refreshDetails,200)
 
  }
  function stop(){cancelAnimationFrame(animation);animation=0}
  function fly(goal,ms=460){
   stop()
   if(reduced.matches||!ms)return paint(goal)
+  clearTimeout(detailTimer)
   const start=performance.now(),from=camera,to=bounds(goal)
   function step(t){
    const s=clamp((t-start)/ms,0,1)
@@ -185,10 +279,16 @@
   const r=node.getBoundingClientRect(),wr=world.getBoundingClientRect()
   const w=r.width/camera.z,h=r.height/camera.z
   const x=(r.left-wr.left)/camera.z+w/2,y=(r.top-wr.top)/camera.z+h/2
-  const fill=node===world?1:node.classList.contains('food')?.76:.95
-  const z=Math.min(5,Math.min(viewportWidth/w,space/h)*fill)
+  if(node===world)return {z:minimum(),x:0,y:topEdge}
+  const z=Math.min(5,Math.min(usableWidth/w,space/h)*.98)
   return {z,x:viewportWidth/2-x*z,y:topEdge+space/2-y*z}
  }
+ function renderHeading(){
+  const heading=$('h1'),group=menuGroups.find(g=>g[0]===activeTray?.dataset.group)
+  heading.textContent=group?group[2]:'Thực đơn'
+  if(group&&heading.scrollWidth>heading.clientWidth)heading.textContent=group[1]
+ }
+ document.fonts.ready.then(renderHeading)
  function highlight(node){
   const previous=current
   activeTray=node.closest('.tray')
@@ -197,24 +297,87 @@
   current=node
   const group=activeTray?.dataset.group
   for(const btn of nav.children)btn.setAttribute('aria-pressed',btn.dataset.group===group)
-  week.hidden=group!=='daily'&&group!=='pot'
+  week.hidden=!!chosen||(group!=='daily'&&group!=='pot')
   for(const btn of week.children)btn.setAttribute('aria-pressed',btn.dataset.day===activeDay?.dataset.day)
   for(const el of world.querySelectorAll('.active,.chosen'))el.classList.remove('active','chosen')
   activeTray?.classList.add('active')
   activeDay?.classList.add('active')
   chosen?.classList.add('chosen')
-  world.classList.toggle('inspecting',!!chosen)
-  $('h1').textContent=group?menuGroups.find(g=>g[0]===group)[2]:'Thực đơn'
+  if(chosen)refreshDetails()
+  else wanted=[]
+  renderHeading()
   backButton(node===world)
-  card.hidden=!chosen
   if(previous!==node){
    for(const el of previous.querySelectorAll(':scope > .plates > .food'))el.tabIndex=-1
    for(const el of node.querySelectorAll(':scope > .plates > .food'))el.tabIndex=0
   }
-  if(chosen)fillRail()
   measure()
  }
- let beforeDish=null
+ const dishView=$('#dishView'),dishPhoto=$('#dishPhoto'),paper=$('#dishPaper')
+ let beforeDish=null,closing=false,motions=[]
+ function layoutDish(){
+  dishView.style.setProperty('--dish-top',topEdge+'px')
+  dishView.style.setProperty('--dish-bottom',(innerHeight-topEdge-space)+'px')
+ }
+ function cancelMotion(){
+  for(const a of motions){a.onfinish=null;a.cancel()}
+  motions=[]
+ }
+ function showDish(source){
+  const item=chosen.item
+  pauseLesson()
+  view.inert=true
+  dishView.hidden=paper.hidden=false
+  layoutDish()
+  dishView.scrollTop=0
+  dishPhoto.src=detailed.has(chosen)?chosen.firstElementChild.src:pictures[item.pic]||pictures.missing
+  $('#dishSchedule').textContent=availability(item)
+  $('#dishName').textContent=item.name
+  $('#dishPrice').textContent=Array.isArray(item.price)
+   ?'Nhỏ '+item.price[0]+'.000đ · Lớn '+item.price[1]+'.000đ'
+   :cost(item)
+  $('#dishDescription').textContent=item.description
+  $('#dishNote').hidden=item.pic!=null
+  $('#dishNote').textContent=item.pic==null?'Chưa có hình món này':''
+  dishView.focus({preventScroll:true})
+  if(reduced.matches)return
+  const dest=dishPhoto.getBoundingClientRect()
+  const dx=source.left+source.width/2-dest.left-dest.width/2
+  const dy=source.top+source.height/2-dest.top-dest.height/2
+  const ratio=Math.min(source.width,source.height)/dest.width
+  const move=(el,frames)=>el.animate(frames,{duration:490,fill:'both',easing:'cubic-bezier(.3,.04,.16,1)'})
+  motions=[
+   move(dishPhoto,[{transform:'translate('+dx+'px,'+dy+'px) scale('+ratio+')'},{transform:'none'}]),
+   move(world,[{scale:1},{scale:1.055}]),
+   move(paper,[{transform:'translateY(100%)',opacity:0},{transform:'translateY(0)',opacity:1}]),
+   move($('.dishHalo'),[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'none'}]),
+   move($('#dishCopy'),[{transform:'translateY(38vh)',opacity:0},{opacity:0,offset:.28},{transform:'none',opacity:1}])
+  ]
+ }
+ function hideDish(){
+  cancelMotion()
+  dishView.hidden=paper.hidden=true
+  dishPhoto.removeAttribute('src')
+  view.inert=false
+  closing=false
+  beforeDish=null
+ }
+ function returnToTray(){
+  if(closing)return
+  closing=true
+  const target=chosen,previous=beforeDish
+  const finish=()=>{
+   hideDish()
+   highlight(previous.node)
+   paint(previous.camera||frame(previous.node))
+   target.focus({preventScroll:true})
+   refreshLesson(400)
+  }
+  tone(380)
+  if(reduced.matches||!motions.length||dishView.scrollTop||!motions[0].currentTime)return finish()
+  motions[0].onfinish=finish
+  for(const a of motions){a.playbackRate=-1.35;a.play()}
+ }
  function focusNode(node,ms=460){
   if(!node)return
   // Every entry point, including search and keyboard shortcuts, respects the tray level.
@@ -226,12 +389,23 @@
   }
   found?.classList.remove('found')
   found=null
-  if(!node.classList.contains('food'))beforeDish=null
-  else if(!chosen&&node.closest('.day,.tray')===current)beforeDish={node:current,camera:animation?bounds(frame(current)):camera}
-  clearTimeout(railTimer)
+  if(chosen){
+   if(node===chosen)return
+   hideDish()
+   highlight(activeDay||activeTray)
+  }
+  if(node.classList.contains('food')){
+   // A search result can be selected before the tray finishes zooming.
+   if(animation){stop();paint(frame(current))}
+   const source=node.firstElementChild.getBoundingClientRect()
+   beforeDish={node:current,camera}
+   highlight(node)
+   showDish(source)
+   tone(630)
+   return
+  }
   highlight(node)
-
-  tone(chosen?630:activeDay?510:380)
+  tone(activeDay?510:380)
   fly(frame(node),ms)
   refreshLesson(ms+60)
  }
@@ -246,14 +420,7 @@
  addEventListener('pageshow',e=>{if(e.persisted)restorePage()})
  async function up(){
   if(document.body.inert)return
-  if(chosen&&beforeDish){
-   const previous=beforeDish
-   beforeDish=null
-   clearTimeout(railTimer)
-   highlight(previous.node);tone(380);fly(previous.camera);refreshLesson(520)
-   return
-  }
-  if(chosen)return focusNode(activeDay||activeTray)
+  if(chosen)return returnToTray()
   if(activeDay)return focusNode(activeTray)
   if(activeTray)return focusNode(world)
   document.body.inert=true
@@ -269,10 +436,8 @@
   }
  }
  $('#back').onclick=up
- $('#exitItem').onclick=up
  $('#home').onclick=()=>focusNode(world)
  function zoomAt(x,y,factor,smooth){
-  cancelPreview()
   stop()
   const z=clamp(camera.z*factor,minimum(),5)
   const goal={z,x:x-(x-camera.x)*z/camera.z,y:y-(y-camera.y)*z/camera.z}
@@ -296,7 +461,7 @@
   complete(chosen?'food':'tray')
  }
  const touches=new Map()
- let origin,moved=false,multi=false
+ let origin,gestureBox,lastTrayTap,moved=false,multi=false
  function sample(){
   const [a,b]=touches.values()
   if(!b)return {...a,d:0}
@@ -305,11 +470,14 @@
  function reset(){origin={...sample(),camera,target:origin?.target}}
  view.onpointerdown=e=>{
   if(e.button!==0||touches.size>=2)return
-  cancelPreview()
-  const inFlight=!!animation
+  // A resize or delayed frame may end the animation between taps.
+  const repeat=lastTrayTap&&current===lastTrayTap.node&&e.timeStamp-lastTrayTap.time<400&&
+   Math.hypot(e.clientX-lastTrayTap.x,e.clientY-lastTrayTap.y)<18
+  const inFlight=!!animation||repeat
+  lastTrayTap=null
   stop()
-  const box=view.getBoundingClientRect()
-  touches.set(e.pointerId,{x:e.clientX-box.left,y:e.clientY-box.top})
+  gestureBox=view.getBoundingClientRect()
+  touches.set(e.pointerId,{x:e.clientX-gestureBox.left,y:e.clientY-gestureBox.top})
   view.setPointerCapture(e.pointerId)
   moved=touches.size>1
   reset()
@@ -331,8 +499,7 @@
  }
  view.onpointermove=e=>{
   if(!touches.has(e.pointerId))return
-  const r=view.getBoundingClientRect()
-  const p={x:e.clientX-r.left,y:e.clientY-r.top}
+  const p={x:e.clientX-gestureBox.left,y:e.clientY-gestureBox.top}
   touches.set(e.pointerId,p)
   if(!moved&&Math.hypot(p.x-origin.x,p.y-origin.y)<7)return
   moved=true
@@ -353,13 +520,18 @@
    fly(frame(current),180)
    return
   }
-  if(!moved&&e.type==='pointerup'&&Math.hypot(e.clientX-view.getBoundingClientRect().left-origin.x,e.clientY-view.getBoundingClientRect().top-origin.y)<7)activate(origin.target)
+  if(!moved&&e.type==='pointerup'&&Math.hypot(e.clientX-gestureBox.left-origin.x,e.clientY-gestureBox.top-origin.y)<7){
+   const previous=current
+   activate(origin.target)
+   if(!chosen&&current!==previous)lastTrayTap={node:current,time:e.timeStamp,x:e.clientX,y:e.clientY}
+  }
  }
  view.onpointerup=view.onpointercancel=view.onlostpointercapture=release
  view.onclick=e=>{if(e.detail===0)activate(e.target)}
  document.addEventListener('keydown',e=>{
   if(finder.open||lessons.open)return
   if(e.key==='Escape')return up()
+  if(chosen&&e.key!=='Home')return
   if(e.key==='+'||e.key==='=')return zoom(1.5)
   if(e.key==='-')return zoom(1/1.5)
   if(e.key==='Home')return focusNode(world)
@@ -367,74 +539,16 @@
   if(dir){e.preventDefault();stop();paint({...camera,x:camera.x+dir[0],y:camera.y+dir[1]})}
  })
 
- const track=$('#track'),rail=$('#rail')
- let siblings=[],center=0,railTimer,drag
- function cancelPreview(){
-  clearTimeout(railTimer)
-  if(chosen&&siblings[center]!==chosen)moveRail(siblings.indexOf(chosen))
- }
- function fillRail(){
-  const item=chosen.item
-  $('#detail').textContent=[availability(item),item.note,item.pic===null?'Chưa có hình món này':''].filter(Boolean).join(' · ')
-  siblings=[...chosen.parentElement.children]
-  track.replaceChildren(...siblings.map(el=>{
-   const row=document.createElement('div')
-   row.className='slot'
-   make('span','',row,el.item.name)
-   make('b','',row,cost(el.item))
-   return row
-  }))
-  moveRail(siblings.indexOf(chosen))
- }
- function moveRail(i){
-  const f=clamp(i,0,siblings.length-1)
-  center=Math.round(f)
-  track.style.transform='translateX('+(-100*f)+'%)'
-  ;[...track.children].forEach((slot,n)=>slot.classList.toggle('active',center===n))
- }
- function preview(i,swiped=false){
-  clearTimeout(railTimer)
-  moveRail(Math.round(i))
-  if(siblings[center]!==chosen)railTimer=setTimeout(()=>{
-   focusNode(siblings[center],370)
-   if(swiped)complete('swipe')
-  },500)
- }
- rail.onpointerdown=e=>{
-  if(drag||e.button!==0)return
-  clearTimeout(railTimer)
-  const slot=e.target.closest('.slot')
-  drag={id:e.pointerId,x:e.clientX,at:center,width:track.getBoundingClientRect().width,tap:slot?[...track.children].indexOf(slot):center}
-  rail.setPointerCapture(e.pointerId)
-  track.classList.add('drag')
- }
- rail.onpointermove=e=>{
-  if(drag?.id===e.pointerId)moveRail(drag.at+(drag.x-e.clientX)/drag.width)
- }
- rail.onpointerup=rail.onpointercancel=rail.onlostpointercapture=e=>{
-  if(drag?.id!==e.pointerId)return
-  const dx=drag.x-e.clientX
-  track.classList.remove('drag')
-  if(e.type==='pointerup')preview(Math.abs(dx)<6?drag.tap:drag.at+dx/drag.width,Math.abs(dx)>=20)
-  else moveRail(siblings.indexOf(chosen))
-  drag=null
- }
- rail.onkeydown=e=>{
-  if(['ArrowLeft','ArrowRight'].includes(e.key)){
-   e.stopPropagation();e.preventDefault()
-   preview(center+(e.key==='ArrowLeft'?-1:1))
-  }
- }
  const input=$('#finder input'),results=$('#matches')
  function filter(){
   const query=fold(input.value)
   const rows=menuItems.filter(m=>fold(m.name).includes(query))
   results.replaceChildren(...rows.map(m=>{
    const button=document.createElement('button')
-   button.append(photo(m))
+   button.append(photo(m.pic))
    const caption=make('span','',button)
    make('b','',caption,m.name)
-   caption.append(cost(m)+' · '+availability(m))
+   caption.append([cost(m),availability(m),m.note,m.pic==null?'Chưa có hình món này':''].filter(Boolean).join(' · '))
    button.onclick=()=>{
     finder.close()
     const options=targets.get(m)
@@ -453,7 +567,6 @@
   results.scrollTop=0
  }
  $('#search').onclick=()=>{
-  cancelPreview()
   pauseLesson()
   input.value='';filter();finder.showModal();input.focus()
  }
@@ -467,7 +580,6 @@
   food:'Chạm vào ảnh món bạn thích',
   tray:'Chạm vào mâm bạn muốn xem',
   zoom:'Chụm hoặc tách hai ngón để thu phóng',
-  swipe:'Vuốt ngang hàng tên để đổi món'
  }
  const introSteps=['tray','zoom']
  const done=new Set(),key=id=>'td3-practice-v3-'+id
@@ -515,15 +627,14 @@
  }
 
  function showSample(){
-  if(!lesson||finder.open||lessons.open||document.hidden)return
-  if(touches.size||drag){
+  if(chosen||!lesson||finder.open||lessons.open||document.hidden)return
+  if(touches.size){
    timer=setTimeout(showSample,350)
    return
   }
   const mid={x:viewportWidth/2,y:topEdge+space/2}
   let point=mid
-  const practice=lesson==='swipe'&&!chosen?'food':lesson
-  const step=practice==='food'&&(!activeTray||(activeTray.querySelector('.day')&&!activeDay))?'tray':practice
+  const step=lesson==='food'&&(!activeTray||(activeTray.querySelector('.day')&&!activeDay))?'tray':lesson
   if(step==='food'||step==='tray'){
    const selector=step==='food'?'.tray.active .food img':activeTray&&!activeDay&&activeTray.querySelector('.day')?'.tray.active .dayTitle':'.trayTitle'
    const scope=step==='food'&&activeDay?activeDay:world
@@ -534,7 +645,7 @@
    point=large.sort((a,b)=>Math.hypot(a.x-mid.x,a.y-mid.y)-Math.hypot(b.x-mid.x,b.y-mid.y))[0]
   }
   coach.hidden=false
-  coach.querySelector('span').textContent=point?(step==='tray'&&practice==='food'?'Chạm vào mâm trước khi chọn món':copy[step]):'Kéo bàn để tìm '+(step==='food'?'ảnh món':'tên mâm')
+  coach.querySelector('span').textContent=point?(step==='tray'&&lesson==='food'?'Chạm vào mâm trước khi chọn món':copy[step]):'Kéo bàn để tìm '+(step==='food'?'ảnh món':'tên mâm')
   coach.style.top=(point&&point.y>topEdge+space*.65?topEdge+6:topEdge+space-coach.offsetHeight-6)+'px'
   if(reduced.matches){
    if(!automatic)timer=setTimeout(finishSample,sampleMs)
@@ -542,12 +653,7 @@
   }
   if(!point||lesson==='pan')gesture('pan',{x:mid.x-38,y:mid.y+24},-60,85)
   else if(lesson==='zoom')gesture('pinch',mid,-38,58)
-  else if(step==='swipe'){
-   const r=rail.getBoundingClientRect()
-   const dx=(center===siblings.length-1?1:-1)*Math.min(96,r.width*.23)
-   gesture('swipe',{x:r.left+r.width/2,y:r.top+r.height*.32},0,dx)
-   gestures.push(track.animate([{translate:'0px'},{translate:dx+'px',offset:.72},{translate:'0px'}],{duration:sampleMs,easing:'ease-in-out'}))
-  }else gesture('tap',point)
+  else gesture('tap',point)
   timer=setTimeout(finishSample,sampleMs)
  }
  function refreshLesson(delay=0){
@@ -573,7 +679,6 @@
  $('#dismiss').onclick=()=>{lesson=null;automatic=false;pauseLesson()}
  $('#replay').onclick=()=>{rounds=0;refreshLesson()}
  $('#help').onclick=()=>{
-  cancelPreview()
   pauseLesson()
   lessons.showModal()
  }
@@ -587,7 +692,7 @@
   lesson=introSteps[0]
   lessons.close()
   // Reset starts a new tour rather than navigating back one level.
-  if(chosen)highlight(activeDay||activeTray)
+  if(chosen){hideDish();highlight(activeDay||activeTray)}
   focusNode(world)
  }
  $('#closeHelp').onclick=()=>lessons.close()
@@ -598,9 +703,9 @@
   automatic=false
   rounds=0
   lesson=id
-  if(id==='swipe'||id==='food'){
+  if(id==='food'){
    if(!activeTray)focusNode($('.every'))
-   else if(chosen&&id==='food')up()
+   else if(chosen)up()
   }else focusNode(world)
   lessons.close()
  }
@@ -612,7 +717,15 @@
   timer=setTimeout(showSample,900)
  },{capture:true,passive:true})
  addEventListener('resize',()=>{
-  beforeDish=null;stop();measure();paint(frame(current));refreshLesson(250)
+  stop();renderHeading();measure()
+  if(chosen){
+   cancelMotion()
+   beforeDish.camera=null
+   layoutDish()
+   if(closing){closing=false;returnToTray()}
+   return
+  }
+  paint(frame(current));refreshLesson(250)
  })
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)pauseLesson()
@@ -620,5 +733,6 @@
   else if(automatic)next()
  })
  paint(frame(world))
+ startPhotos()
  next()
 })()
