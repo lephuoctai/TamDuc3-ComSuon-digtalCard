@@ -1,10 +1,11 @@
 /* Menu and serving transition */
+#skip{position:absolute;z-index:16;right:4%;top:calc(3% + 58px);width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#143e30;color:#fff1ca;font:bold 14px Arial;box-shadow:0 3px 0 #63240c55}
+#skip[hidden],section.departing #skip{display:none}
 html.lockTable{overflow:hidden;overscroll-behavior:none}
 section.carrying #dish,section.carrying #tag,section.carrying footer,section.carrying #bar{visibility:hidden}
 section.carrying h1,section.carrying header,section.carrying #sound,section.carrying #info{opacity:0!important;transition:opacity .38s}
-#carrier,#curtain,section.departing{pointer-events:none}
-#carrier,#curtain{position:absolute;inset:0}
-#curtain{z-index:40;background:#000;touch-action:none}
+#carrier,section.departing{pointer-events:none}
+#carrier{position:absolute;inset:0}
 #carrier{z-index:25;inset:auto;pointer-events:none;transform-origin:center}
 #carrier svg,#loadPlate{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
 #serverArm,#thumb{filter:drop-shadow(0 6px 3px #57200459)}

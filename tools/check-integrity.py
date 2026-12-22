@@ -33,6 +33,12 @@ def check_page(name, destination, expected_images):
         require(ref.startswith(('data:', '#')), f'{name}: dependency {ref[:80]}')
     require(not re.search(r'@import\s|\bfetch\s*\(', html), f'{name}: check network dependency')
 
+    icons = re.findall(r'<link rel="icon" type="image/png" sizes="64x64" href="(data:image/png;base64,[^"]+)">', html)
+    require(len(icons) == 1, f'{name}: favicon')
+    with Image.open(io.BytesIO(base64.b64decode(icons[0].split(',')[1], validate=True))) as icon:
+        require(icon.format == 'PNG' and icon.size == (64,64) and icon.mode == 'RGBA'
+                and icon.getchannel('A').getextrema() == (0,255), f'{name}: invalid favicon')
+    html = html.replace(icons[0], '#', 1)
     images = fonts = 0
     for mime, data in re.findall(r'data:([^;,\s]+);base64,([A-Za-z0-9+/=]+)', html):
         raw = base64.b64decode(data, validate=True)
@@ -76,7 +82,10 @@ def main():
     for name, data in pages.items():
         require((ROOT / name).read_bytes() == data, f'{name}: rebuild with tools/build_lite.py')
     check_page('index.html', 'menu.html', 3)
-    check_catalog(check_page('menu.html', 'index.html', 60))
+    menu = check_page('menu.html', 'index.html', 61)
+    logo = build.uri('image/webp', (ROOT / 'tools/logo.webp').read_bytes())
+    require(menu.count(logo) == 1, 'Expected one shared menu watermark')
+    check_catalog(menu)
     print('OK: built files match fresh in-memory build')
 
 

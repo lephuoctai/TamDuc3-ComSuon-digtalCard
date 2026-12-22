@@ -235,7 +235,17 @@
   fly(frame(node),ms)
   refreshLesson(ms+60)
  }
- function up(){
+ const curtain=$('#curtain')
+ function restorePage(){
+  curtain.getAnimations().forEach(a=>a.cancel())
+  curtain.hidden=true
+  document.body.inert=false
+  try{sound=sessionStorage.getItem('td3-fx')!=='0'}catch{}
+  soundIcon()
+ }
+ addEventListener('pageshow',e=>{if(e.persisted)restorePage()})
+ async function up(){
+  if(document.body.inert)return
   if(chosen&&beforeDish){
    const previous=beforeDish
    beforeDish=null
@@ -246,7 +256,17 @@
   if(chosen)return focusNode(activeDay||activeTray)
   if(activeDay)return focusNode(activeTray)
   if(activeTray)return focusNode(world)
-  location.assign('index.html')
+  document.body.inert=true
+  try{
+   if(!reduced.matches){
+    curtain.hidden=false
+    await curtain.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-in'}).finished
+   }
+   location.assign('index.html')
+  }catch(error){
+   restorePage()
+   console.error(error)
+  }
  }
  $('#back').onclick=up
  $('#exitItem').onclick=up
@@ -601,5 +621,4 @@
  })
  paint(frame(world))
  next()
- if(!reduced.matches)view.animate([{opacity:0},{opacity:1}],{duration:320})
 })()

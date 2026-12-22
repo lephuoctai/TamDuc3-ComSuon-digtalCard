@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.svg"><title>Cơm sườn · Quán Chay Tâm Đức 3</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!-- BRAND -->
 <style>
 *{box-sizing:border-box}body{margin:0;background:#143e27;color:#fff2cf;font:16px Arial,sans-serif}main{height:calc(354svh + 100dvh)}section{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
 .wall{position:absolute;inset:-4% 0;background:url(quan.png) center/100% 100%;z-index:-1}
@@ -87,6 +87,14 @@ footer #more{position:absolute;left:50%;margin-left:19px;translate:-50% 0;bottom
 #hint{margin-left:92px;font-size:12px;white-space:nowrap}
 #replay{position:static;width:auto;margin:14px auto -15px;display:block;font-size:15px;font-weight:bold;text-decoration:underline;text-underline-offset:4px}
 @media(max-height:700px){#more svg{width:69px;left:-32px}#more{padding-left:43px}}
+@media(max-height:520px){
+ dialog{padding:14px 18px}
+ dialog img{width:44px;margin-bottom:5px}
+ dialog h2{font-size:26px;margin:4px 0}
+ dialog p{margin:7px 0;line-height:1.25}
+ #replay{margin:5px auto 0}
+}
+@media(max-height:355px){dialog img{display:none}}
 @media(prefers-reduced-motion:reduce){#replay{display:none}}
 #welcomeAudio{
  --speaker:min(45vw,25dvh,210px);
@@ -175,7 +183,8 @@ section:has(#welcomeAudio:not([hidden]):not(.dismiss)) #intro{filter:opacity(0)}
 }
 </style><link rel="stylesheet" href="menu.css">
 <main><section><div class="wall"></div>
-<div id="intro"><img src="logo.svg" alt="Logo Tâm Đức"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
+<button id="skip" type="button" aria-label="Bỏ qua giới thiệu, xuống cuối trang" title="Xuống cuối trang"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+<div id="intro"><img src="logo.svg" alt="Logo Tâm Đức 3"><small>Nhà hàng chay</small><b>Tâm Đức 3</b><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p></div>
 <header><small>Nhà hàng chay</small><strong>Tâm Đức 3</strong><small>Gò Vấp</small></header>
 <button id="sound" aria-label="Âm thanh và rung" aria-expanded="false" aria-controls="mix"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/><path class="slash" d="M2 2l20 20"/></svg></button>
 <div id="mix" hidden>
@@ -287,7 +296,7 @@ Khám phá thêm <span aria-hidden="true">›</span></button></footer><div id="b
 </div>
 <div id="curtain" hidden></div>
 </section></main>
-<dialog><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2>Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm Sườn - Bì - Chả <br> 30.000 VNĐ </p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a><button id="replay">↻ Xem lại món</button></dialog>
+<dialog aria-labelledby="cardTitle"><button aria-label="Đóng">×</button><img src="logo.svg" alt=""><small>Nhà hàng chay · Gò Vấp</small><h2 id="cardTitle">Tâm Đức 3</h2><p>57/43 Lê Đức Thọ, Gò Vấp<br>TP. Hồ Chí Minh</p><p>Cơm Sườn - Bì - Chả <br> 30.000 VNĐ </p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quán+Chay+Tâm+Đức+3+57%2F43+Lê+Đức+Thọ+Gò+Vấp">Tìm quán trên Google Maps ↗</a><button id="replay">↻ Xem lại món</button></dialog>
 <script src="sound.js"></script><script>const $=s=>document.querySelector(s),dish=$('#dish'),tag=$('#tag'),go=$('#go'),dialog=$('dialog'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
@@ -419,7 +428,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){hideSign();releaseFood()}})
 
 const stops=[.18,.313,.445,.594,.758,.883,1]
 let current=0,frame=0,last=0,playing=false,seek=null
-const pause=$('#pause')
+const skip=$('#skip'),pause=$('#pause')
 const more=$('#more')
 $('#chefPortrait').setAttribute('href',$('#intro img').src)
 // SVG coordinates scale with the mascot. Keep the hand offset at two CSS pixels.
@@ -465,6 +474,7 @@ function controls(p){
  const covered=rise>=.78
  const fade=covered?0:1-.75*ease((rise-.48)/.30)
  const mode=reduce.matches?'card':end?'end':playing?'skip':p<.001?'start':'resume'
+ skip.hidden=end
  hint.hidden=!end
  if(atEnd!==end){atEnd=end;updateLesson()}
  if(more.hidden&&rise>0){
@@ -484,7 +494,7 @@ function controls(p){
  go.dataset.mode=mode
  go.innerHTML={card:'Danh thiếp quán',end:'<span>↻</span> Xem lại',start:'<span class="inviteFace"><svg class="playMark" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg> Bấm để khám phá</span>',resume:'<span class="inviteFace"><span>▷</span> Tiếp tục</span>',skip:'Tua tới chặng sau <span>»</span>'}[mode]
 }
-function paint(p){
+function paint(p,quiet=false){
  const a=ease((p-.02)/.14),scene=ease((p-.10)/.082)
  intro.style.transform='translateY('+(-23*a)+'svh) scale('+(1-.59*a)+')'
  intro.style.opacity=1-ease((p-.07)/.07)
@@ -496,7 +506,7 @@ function paint(p){
   if(el.lastT===t)return
   if(el.lastT===1&&t<1&&drag?.el===el)releaseFood()
   el.firstElementChild.disabled=t<1
-  if(!reduce.matches&&el.lastT<.68&&t>=.68)feedback.land(+el.dataset.kind)
+  if(!quiet&&!reduce.matches&&el.lastT<.68&&t>=.68)feedback.land(+el.dataset.kind)
   el.lastT=t
   const u=clamp(t/.68),v=clamp((t-.68)/.32),bounce=Math.sin(v*3*Math.PI)*(1-v)**2
   el.style.opacity=ease(t/.21)
@@ -516,11 +526,26 @@ function paint(p){
 const range=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const distance=p=>(p<=.18?2*p:p+.18)/1.18
 const timeline=d=>d<=.36/1.18?d*.59:d*1.18-.18
-let writtenY=0
+let writtenY=0,fastScroll=null
 function tick(now){
  const dt=Math.max(0,Math.min(90,now-last));last=now
  frame=0
  if(!table||table.locked())return
+ if(fastScroll){
+  const t=clamp((now-fastScroll.start)/480)
+  const bottom=range()
+  const y=fastScroll.from+(bottom-fastScroll.from)*ease(t)
+  scrollTo({top:y,behavior:'instant'})
+  writtenY=scrollY
+  current=t===1?1:clamp(timeline(scrollY/bottom))
+  paint(current,true)
+  if(t<1)update()
+  else{
+   fastScroll=null
+   more.focus({preventScroll:true})
+  }
+  return
+ }
  if(reduce.matches){playing=false;seek=null;current=1}
  else if(playing){
   if(!document.hidden&&!dialog.open){
@@ -548,14 +573,20 @@ function tick(now){
  if(playing&&!dialog.open)update()
 }
 function update(){if(!frame)frame=requestAnimationFrame(tick)}
-function stop(){playing=false;seek=null;update()}
+function stop(){playing=false;seek=null;fastScroll=null;update()}
 onscroll=onresize=update
 reduce.onchange=stop
 $('#info').onclick=()=>dialog.showModal()
 dialog.onclose=()=>{last=performance.now();update()}
 $('dialog button').onclick=()=>dialog.close()
+skip.onclick=()=>{
+ if(!table||table.locked()||dialog.open||fastScroll||reduce.matches)return
+ stop()
+ fastScroll={from:scrollY,start:performance.now()}
+}
 pause.onclick=()=>{stop();go.focus({preventScroll:true})}
 go.onclick=()=>{
+ if(fastScroll)return
  if(reduce.matches)return dialog.showModal()
  if(playing){
   feedback.rush(false);const next=stops.find(s=>s>(seek?.to??current)+.002)??1

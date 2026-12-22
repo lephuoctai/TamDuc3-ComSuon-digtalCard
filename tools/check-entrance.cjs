@@ -49,7 +49,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_ROOT||process.env.USERPROFILE+'/
    await p.waitForFunction(()=>!document.querySelector('#curtain').hidden)
    assert(await p.evaluate(()=>{
     const el=document.querySelector('#curtain'),r=el.getBoundingClientRect()
-    return r.width>=innerWidth&&r.height>=innerHeight&&getComputedStyle(el).backgroundColor==='rgb(0, 0, 0)'
+    return r.width>=innerWidth&&r.height>=innerHeight&&getComputedStyle(el).backgroundColor==='rgb(20, 62, 48)'
    }))
   }
   await p.waitForURL('**/menu.html')

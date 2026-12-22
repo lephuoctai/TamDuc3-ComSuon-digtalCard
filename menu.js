@@ -105,7 +105,7 @@ table=(()=>{
    console.error(error)
   }
  }
- // A back/forward cache snapshot may contain the final black frame.
+ // A back/forward cache snapshot may contain the final transition frame.
  addEventListener('pageshow',e=>{if(e.persisted&&busy)restore()})
  return {locked:()=>busy}
 })()

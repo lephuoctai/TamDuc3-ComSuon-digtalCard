@@ -65,12 +65,13 @@ const feedback=(()=>{
   setTimeout(()=>{welcome.hidden=true},200)
  }
  function welcomeGesture(e){
-  if(e.target.closest?.('#mix,#sound'))return
+  if(e.target.closest?.('#mix,#sound,#skip'))return
   if(cuePending){ready=true;unlock();chime()}
  }
  addEventListener('pointerup',welcomeGesture,{passive:true,once:true})
  addEventListener('keydown',welcomeGesture,{once:true})
  addEventListener('click',e=>{
+  if(e.target.closest('#skip'))cuePending=false
   if(e.target.closest('#go,#info'))welcomeGesture(e)
   dismiss()
  },true)
@@ -161,17 +162,17 @@ const feedback=(()=>{
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden))}
  addEventListener('pointerdown',e=>{
   if(!panel.contains(e.target)&&!toggle.contains(e.target)&&!panel.hidden)toggle.click()
-  if(!panel.contains(e.target)&&!toggle.contains(e.target))unlock()
+  if(!e.target.closest('#skip')&&!panel.contains(e.target)&&!toggle.contains(e.target))unlock()
  },true)
- addEventListener('pointerup',()=>{if(ctx?.state==='suspended')unlock()},{passive:true})
+ addEventListener('pointerup',e=>{if(!e.target.closest('#skip')&&ctx?.state==='suspended')unlock()},{passive:true})
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){toggle.click();toggle.focus()}})
  addEventListener('click',e=>{
   if(e.target.closest('#go,#info,#pause,dialog button')){unlock(e.target.closest('#go')!==null);tap(2)}
  },true)
  for(const input of [music,fx,buzz])input.onchange=()=>{
+  try{sessionStorage.setItem('td3-'+input.id,input.checked?'1':'0')}catch{}
   if(input===fx){
    if(!fx.checked)cuePending=false
-   try{sessionStorage.setItem('td3-fx',fx.checked?'1':'0')}catch{}
   }
   if(input===buzz){if(buzz.checked)pulse(18);else navigator.vibrate?.(0)}
   else{unlock(input===music&&music.checked);sync();if(input===fx)tap()}
@@ -179,8 +180,10 @@ const feedback=(()=>{
  function restoreEffects(){
   if(!Audio)return
   try{
-   const saved=sessionStorage.getItem('td3-fx')
-   if(saved!==null)fx.checked=saved==='1'
+   for(const input of [music,fx,buzz]){
+    const saved=sessionStorage.getItem('td3-'+input.id)
+    if(saved!==null&&!input.disabled)input.checked=saved==='1'
+   }
   }catch{}
   sync()
  }

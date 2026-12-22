@@ -1,6 +1,10 @@
-# Tâm Đức 3 · v1.1.2
+# Quán Chay Tâm Đức 3 · v1.1.3
 
 Mở `index.html` trong trình duyệt. Giữ `menu.html` cùng thư mục. Khi chia sẻ qua đường dẫn, đưa cả hai tệp lên cùng một thư mục web. Ảnh, phông chữ và mã chạy đã được nhúng. Liên kết Google Maps chỉ cần mạng khi khách chọn tìm đường.
+
+## Giao diện chung
+
+Trang đầu có tiêu đề “Nhà hàng chay: Tâm Đức 3”. Nút mũi tên xuống đưa khách đến cuối trang và dừng phát. Chọn “Khám phá thêm” để mở thực đơn. Hai trang dùng chung màu xanh và biểu tượng PNG 64 × 64 tạo từ tools/logo.webp khi dựng. shared.css điều khiển hiệu ứng vào trang và phản hồi của nút. Hãy giữ hai tệp cùng thư mục với tên gốc để chuyển trang ngoại tuyến.
 
 ## Thay đổi
 
