@@ -44,18 +44,17 @@ table=(()=>{
   carrier.hidden=false
   stage.classList.add('carrying')
   const arm=$('#serverArm'),thumb=$('#thumb')
-  const joint=(id,values)=>motion($(id),values.map(a=>({transform:'rotate('+a+'deg)'})),990)
   feedback.table('reach')
-  const reach=motion(arm,[
-   {transform:'translate(-110vw,18%) rotate(-13deg)'},
-   {transform:'translate(-23%,13%) rotate(3deg)',offset:.62},
-   {transform:'translate(1%,1%)',offset:.91},
-   {transform:'none'}
-  ],990)
-  joint('#elbow',[-12,4,-2,0])
-  joint('#forearm',[22,-7,3,0])
-  joint('#palm',[-26,8,-3,0])
-  motion(thumb,[{opacity:0,transform:'translate(-12%,10%) rotate(-18deg)'},{opacity:1,transform:'translate(-4%,4%) rotate(-8deg)'},{opacity:1,transform:'none'}],320,{delay:670})
+  // Keep the thumb above the plate and the palm below it on one wrist trajectory.
+  const approach=[
+   {transform:'translate(-110vw,24%) rotate(10deg)'},
+   {transform:'translate(-26%,12%) rotate(5deg)',offset:.56},
+   {transform:'translate(-5%,4%) rotate(2deg)',offset:.8},
+   {transform:'translate(0,0) rotate(0deg)'}
+  ]
+  const reach=motion(arm,approach,990)
+  motion(thumb,approach,990)
+  motion(thumb,[{opacity:0},{opacity:1}],170,{delay:690})
   await reach.finished
   feedback.table('lift')
   const center='translateY('+delta+'px) scale(.87)'
