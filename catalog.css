@@ -83,12 +83,19 @@ nav [aria-pressed=true] svg{background:var(--gold);border-radius:20px;width:46px
 #matches b{font-size:15px;display:block}
 #matches span{font-size:12px;line-height:1.5}
 @media(max-height:540px){
- header{padding:4px 8px}.heading small{display:none}.heading h1{font-size:23px}
+ header{padding:4px 8px;container-type:inline-size}.heading small{display:none}.heading h1{font-size:23px}
  #week{position:absolute;top:5px;left:44%;translate:-50%;width:min(43vw,340px)}
  body:has(#week:not([hidden])) h1{visibility:hidden}
  nav{padding-block:1px}nav button{min-height:43px;gap:2px;font-size:10px}
  nav [aria-pressed=true] svg{height:22px;width:36px}
  #week{margin:0}
+ @media (max-width:620px){#week{width:calc(100% - 200px);left:54px;translate:0}#week button{font-size:11px}}
+ /* Keep seven usable targets when the controls leave too little room. */
+ @container (width < 424px){
+  #week{position:static;translate:none;width:100%;margin-top:4px}
+  #week button{font-size:13px}
+  body:has(#week:not([hidden])) .heading h1{visibility:visible;font-size:17px}
+ }
 
 }
 
@@ -144,7 +151,6 @@ nav [aria-pressed=true] svg{background:var(--gold);border-radius:20px;width:46px
 
 
 @media(max-width:410px){.bar{gap:0}.heading{padding-left:3px}.heading h1{font-size:clamp(17px,5.2vw,22px)}}
-@media(max-height:540px) and (max-width:620px){#week{width:calc(100% - 200px);left:54px;translate:0}#week button{font-size:11px}}
 
 #lessons #resetGuide{color:#923d16;background:#ffe3a6;justify-content:center;margin-top:4px}
 #lessons #resetGuide:after{content:none}
@@ -176,7 +182,7 @@ nav [aria-pressed=true] svg{background:var(--gold);border-radius:20px;width:46px
  padding-top:clamp(9px,2cqh,18px);font:clamp(15px,2.6cqh,18px)/1.52 Arial;color:#344638;text-wrap:pretty}
 #dishNote{margin-top:8px;letter-spacing:0;font:italic 14px/1.4 Arial;color:#68421e}
 @media(min-aspect-ratio: 6/5), (min-width:900px){
- .dishLayout{flex-direction:row;width:min(100%,920px);gap:5vw;padding-inline:max(var(--edge),5vw)}
+ .dishLayout{flex-direction:row;width:min(100%,920px);gap:min(5vw,64px);padding-inline:max(var(--edge),min(5vw,64px))}
  .dishArt{width:min(35vw,74cqh,338px)}
  #dishCopy{min-width:0;flex:1}
 }
@@ -191,3 +197,4 @@ nav [aria-pressed=true] svg{background:var(--gold);border-radius:20px;width:46px
  #dishNote{font-size:12px}
 }
 @media(max-width:355px){.heading small{font-size:9px;letter-spacing:.1em}nav button{font-size:9px}}
+@media(max-width:300px){.bar .heading{padding:0}body:has(#week) .bar .heading h1{font-size:14px}}
